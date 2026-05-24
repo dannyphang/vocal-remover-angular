@@ -27,7 +27,7 @@ export class App implements AfterViewInit, OnDestroy {
   volume = signal(0.8);
   vizType = signal('bars'); // 'bars', 'wave', 'circle'
   isEnlarged = signal(false);
-  
+
   // AI separation state signals
   selectedEngine = signal('local_demucs');
   apiToken = signal('');
@@ -44,8 +44,29 @@ export class App implements AfterViewInit, OnDestroy {
   // Derived computed state
   currentTrack = computed(() => this.playlist().length > 0 ? this.playlist()[this.currentTrackIndex()] : null);
   displayTitle = computed(() => this.currentTrack() ? this.currentTrack().name : 'No Song Loaded');
-  displayArtist = computed(() => this.currentTrack() ? this.currentTrack().artist : 'Please upload an audio or video file');
-  
+  displayStatus = computed(() => {
+    const track = this.currentTrack();
+    if (!track) {
+      return 'Please upload an audio or video file';
+    }
+
+    // 1. If the music is currently in the middle of splitting
+    if (this.showProgressBar()) {
+      return 'AI Splitting in progress... Please wait.';
+    }
+
+    // 2. If the music has successfully been split
+    if (track.hasAI) {
+      return 'isSplitted';
+    }
+
+    // 3. Default message if not split and not splitting
+    return 'Ready to split';
+  });
+
+  // Computed icon for the play/pause state change loop
+  playPauseIcon = computed(() => this.isPlaying() ? 'pause' : 'play');
+
   volumeIcon = computed(() => {
     const vol = this.volume();
     if (vol === 0 || this.isMuted()) return 'volume-x';
@@ -75,22 +96,22 @@ export class App implements AfterViewInit, OnDestroy {
   private sourceNode: MediaElementAudioSourceNode | null = null;
   private directGainNode: GainNode | null = null;
   private localDspGain: GainNode | null = null;
-  
+
   private leftLowPass: BiquadFilterNode | null = null;
   private rightLowPass: BiquadFilterNode | null = null;
   private leftHighPass: BiquadFilterNode | null = null;
   private rightHighPass: BiquadFilterNode | null = null;
-  
+
   private leftDirectGain: GainNode | null = null;
   private rightDirectGain: GainNode | null = null;
   private leftCrossGain: GainNode | null = null;
   private rightCrossGain: GainNode | null = null;
-  
+
   private aiVocalsSource: MediaElementAudioSourceNode | null = null;
   private aiInstSource: MediaElementAudioSourceNode | null = null;
   private aiVocalsGain: GainNode | null = null;
   private aiInstGain: GainNode | null = null;
-  
+
   private analyser: AnalyserNode | null = null;
   private bufferLength = 0;
   private dataArray: any = new Uint8Array();
@@ -104,6 +125,7 @@ export class App implements AfterViewInit, OnDestroy {
       this.playbackMode();
       this.repeatMode();
       this.isPlaying();
+      this.playPauseIcon();
       this.isShuffle();
       this.isMuted();
       this.volumeIcon();
@@ -114,7 +136,7 @@ export class App implements AfterViewInit, OnDestroy {
 
   ngAfterViewInit() {
     this.triggerLucideRefresh();
-    
+
     // Bind video ended listener
     const video = this.videoRef.nativeElement;
     video.addEventListener('timeupdate', () => this.onTimeUpdate());
@@ -144,7 +166,7 @@ export class App implements AfterViewInit, OnDestroy {
     const inst = this.instRef.nativeElement;
 
     this.audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
-    
+
     this.sourceNode = this.audioCtx.createMediaElementSource(video);
     this.aiVocalsSource = this.audioCtx.createMediaElementSource(vocals);
     this.aiInstSource = this.audioCtx.createMediaElementSource(inst);
@@ -223,7 +245,7 @@ export class App implements AfterViewInit, OnDestroy {
     this.aiInstGain.connect(this.analyser);
 
     this.analyser.connect(this.audioCtx.destination);
-    
+
     this.audioContextInitialized.set(true);
     this.updateDSPGains();
   }
@@ -267,8 +289,8 @@ export class App implements AfterViewInit, OnDestroy {
       if (hasAI) {
         this.rampTo(this.aiInstGain, 1.0);
         if (this.isPlaying()) {
-          vocals.play().catch(e => {});
-          inst.play().catch(e => {});
+          vocals.play().catch(e => { });
+          inst.play().catch(e => { });
         }
       } else {
         this.rampTo(this.localDspGain, 1.0);
@@ -327,11 +349,11 @@ export class App implements AfterViewInit, OnDestroy {
 
     const track = this.currentTrack();
     if (track && track.hasAI && this.playbackMode() !== 'original') {
-      vocals.play().catch(e => {});
-      inst.play().catch(e => {});
+      vocals.play().catch(e => { });
+      inst.play().catch(e => { });
     }
 
-    video.play().catch(e => {});
+    video.play().catch(e => { });
     this.isPlaying.set(true);
     this.updateDSPGains();
     this.triggerLucideRefresh();
@@ -339,7 +361,7 @@ export class App implements AfterViewInit, OnDestroy {
 
   pauseMedia() {
     if (this.playlist().length === 0) return;
-    
+
     this.vocalsRef.nativeElement.pause();
     this.instRef.nativeElement.pause();
     this.videoRef.nativeElement.pause();
@@ -388,11 +410,11 @@ export class App implements AfterViewInit, OnDestroy {
   toggleMute() {
     this.isMuted.update(val => !val);
     const muted = this.isMuted();
-    
+
     this.videoRef.nativeElement.muted = muted;
     this.vocalsRef.nativeElement.muted = muted;
     this.instRef.nativeElement.muted = muted;
-    
+
     this.updateDSPGains();
   }
 
@@ -402,7 +424,7 @@ export class App implements AfterViewInit, OnDestroy {
     if (this.playlist().length === 0) return;
     const slider = e.target as HTMLInputElement;
     const percent = parseFloat(slider.value);
-    
+
     const video = this.videoRef.nativeElement;
     const seekTime = (percent / 100) * video.duration;
     video.currentTime = seekTime;
@@ -480,7 +502,6 @@ export class App implements AfterViewInit, OnDestroy {
     const newTrack = {
       id: `custom-${Date.now()}`,
       name: file.name.replace(/\.[^/.]+$/, ""),
-      artist: isVideo ? 'Custom Video' : 'Custom Audio',
       duration: '--:--',
       url: fileURL,
       isVid: isVideo,
@@ -501,7 +522,7 @@ export class App implements AfterViewInit, OnDestroy {
     });
 
     this.selectTrack(this.currentTrackIndex());
-    setTimeout(() => this.playMedia(), 150);
+    // Auto API-call/Auto playback logic removed here to ensure separation is fully manual.
   }
 
   private formatTime(seconds: number): string {
@@ -613,8 +634,8 @@ export class App implements AfterViewInit, OnDestroy {
       }
     } else {
       // Server-side Local or Replicate split
-      this.progressStatusText.set(selectedEngine === 'cloud_replicate' 
-        ? 'Uploading to Replicate AI Cloud...' 
+      this.progressStatusText.set(selectedEngine === 'cloud_replicate'
+        ? 'Uploading to Replicate AI Cloud...'
         : 'Uploading to Local Processor...'
       );
 
@@ -716,7 +737,7 @@ export class App implements AfterViewInit, OnDestroy {
     if (this.repeatMode() === 'one') {
       const video = this.videoRef.nativeElement;
       video.currentTime = 0;
-      video.play().catch(e => {});
+      video.play().catch(e => { });
     } else {
       this.skipNext();
     }
@@ -726,8 +747,8 @@ export class App implements AfterViewInit, OnDestroy {
     if (this.playlist().length === 0) return;
     const track = this.currentTrack();
     if (track && track.hasAI && this.playbackMode() !== 'original') {
-      this.vocalsRef.nativeElement.play().catch(e => {});
-      this.instRef.nativeElement.play().catch(e => {});
+      this.vocalsRef.nativeElement.play().catch(e => { });
+      this.instRef.nativeElement.play().catch(e => { });
     }
     this.isPlaying.set(true);
     this.updateDSPGains();

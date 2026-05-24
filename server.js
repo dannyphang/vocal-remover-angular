@@ -442,15 +442,22 @@ const server = http.createServer((req, res) => {
         return;
     }
 
-    // Static Files serving
-    let filePath = path.join(DIRECTORY, req.url === '/' ? 'index.html' : req.url);
+    // Static Files serving with standard URL Decoding
+    let decodedUrl = req.url;
+    try {
+        decodedUrl = decodeURIComponent(req.url);
+    } catch (e) {
+        console.error("[SONIX SERVER] Failed to decode URL component:", e);
+    }
+
+    let filePath = path.join(DIRECTORY, decodedUrl === '/' ? 'index.html' : decodedUrl);
     if (!fs.existsSync(filePath)) {
-        filePath = path.join(DIRECTORY, 'dist/vocal-remover-angular/browser', req.url === '/' ? 'index.html' : req.url);
+        filePath = path.join(DIRECTORY, 'dist/vocal-remover-angular/browser', decodedUrl === '/' ? 'index.html' : decodedUrl);
     }
     
     // Fallback if index is requested or standard assets
     if (!fs.existsSync(filePath)) {
-        filePath = path.join(DIRECTORY, 'src', req.url === '/' ? 'index.html' : req.url);
+        filePath = path.join(DIRECTORY, 'src', decodedUrl === '/' ? 'index.html' : decodedUrl);
     }
 
     const ext = path.extname(filePath);
