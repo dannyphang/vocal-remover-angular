@@ -1,0 +1,195 @@
+<div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">
+                <i data-lucide="music-4"></i>
+            </div>
+            <div>
+                <h1>SONIX</h1>
+                <span>Vocal Extractor</span>
+            </div>
+        </div>
+
+        <!-- Upload Area -->
+        <div class="upload-box" id="upload-zone" (click)="triggerFileInput()" (dragover)="onDragOver($event)" (dragleave)="onDragLeave()" (drop)="onDrop($event)">
+            <i data-lucide="upload-cloud"></i>
+            <p><span class="upload-highlight">Click to upload</span> or drag files here</p>
+            <p style="font-size: 0.75rem;">Supports MP3, WAV, MP4, M4A</p>
+            <input type="file" #fileInput id="file-input" accept="audio/*,video/*" style="display: none;" (change)="onFileSelected($event)">
+        </div>
+
+        <!-- AI Separation Card -->
+        <div class="ai-box" id="ai-panel">
+            <div class="ai-header">
+                <i data-lucide="sparkles"></i>
+                <span>AI Audio Splitter</span>
+            </div>
+            <div class="ai-body">
+                <p style="font-size: 0.72rem; color: var(--text-muted); line-height: 1.3; margin-bottom: 5px;">
+                    Split vocals & instrumentals cleanly with state-of-the-art AI networks (Spleeter/Demucs).
+                </p>
+                
+                <!-- Selection Mode Toggle -->
+                <div class="ai-mode-selector" style="display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px;">
+                    <span style="font-size: 0.68rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Separation Engine:</span>
+                    <select #splitSourceSelect class="ai-input" style="width: 100%; padding: 8px; border-radius: 8px; background: rgba(20, 20, 35, 0.85); border: 1px solid var(--border-color); color: #fff; font-size: 0.78rem; outline: none; cursor: pointer; font-family: var(--font-sans); transition: border-color 0.3s;" (change)="onSplitSourceChange($event)">
+                        <option value="local_ffmpeg">Local DSP (Instant Out-of-Phase)</option>
+                        <option value="local_demucs" selected>Local AI (Meta Demucs - Free Offline)</option>
+                        <option value="cloud_replicate">Replicate Demucs (Studio Cloud GPU)</option>
+                    </select>
+                </div>
+
+                <!-- Token Input -->
+                <input type="password" #apiTokenInput [placeholder]="apiTokenPlaceholder()" class="ai-input" style="margin-bottom: 8px; width: 100%; padding: 8px; border-radius: 8px; background: rgba(20, 20, 35, 0.85); border: 1px solid var(--border-color); color: #fff; font-size: 0.78rem;" [style.display]="showTokenInput() ? 'block' : 'none'" [title]="apiTokenTitle()">
+                
+                <button class="ai-btn" id="btn-ai-split" [disabled]="isSplitBtnDisabled()" (click)="runAISeparation()">
+                    @if (currentTrack()?.hasAI) {
+                        <i data-lucide="check"></i>
+                        <span>Stems Separated!</span>
+                    } @else {
+                        <i data-lucide="sparkles"></i>
+                        <span>{{ splitBtnText() }}</span>
+                    }
+                </button>
+                
+                <!-- Progress Bar -->
+                <div class="ai-progress-container" id="ai-progress-bar" [style.display]="showProgressBar() ? 'flex' : 'none'">
+                    <div class="ai-progress-bar-fill" [style.width]="progressFillWidth()" [style.background]="progressColor()"></div>
+                    <span class="ai-progress-text">{{ progressStatusText() }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Playlist Section -->
+        <div class="tracks-section">
+            <div class="section-title">Up Next</div>
+            <div class="track-list" id="playlist-container">
+                @if (playlist().length === 0) {
+                    <div class="empty-playlist-msg" style="padding: 20px 10px; text-align: center; color: var(--text-muted); font-size: 0.8rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;">
+                        <i data-lucide="music-4" style="width: 28px; height: 28px; opacity: 0.4;"></i>
+                        <span style="font-weight: 500; color: #fff;">Your playlist is empty</span>
+                        <span style="font-size: 0.72rem; line-height: 1.3;">Click or Drag & Drop audio or video files above to play!</span>
+                    </div>
+                } @else {
+                    @for (track of playlist(); track track.id; let idx = $index) {
+                        <div class="track-item" [class.active]="idx === currentTrackIndex()" (click)="selectTrack(idx)">
+                            <div class="track-cover">
+                                <i [attr.data-lucide]="track.isVid ? 'video' : 'file-audio'"></i>
+                            </div>
+                            <div class="track-details">
+                                <div class="track-name" [title]="track.name">{{ track.name }}</div>
+                                <div class="track-artist">{{ track.artist }}</div>
+                            </div>
+                            <div class="track-duration">{{ track.duration }}</div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+        <!-- Upper Section: Cover Deck and Primary Controls -->
+        <div class="player-deck">
+            <!-- Visualizer & Album Grooves Deck -->
+            <div class="display-container" [class.enlarged]="isEnlarged()">
+                <!-- Real-time dynamic visualizer -->
+                <canvas #canvas class="visualizer-canvas" id="canvas"></canvas>
+                
+                <!-- Vinyl spinning disc -->
+                <div class="deck-art" [class.playing]="isPlaying() && playlist().length > 0" id="deck-vinyl">
+                    <div class="vinyl-center">
+                        <div class="vinyl-center-hole"></div>
+                    </div>
+                </div>
+                <div class="deck-art-glow" id="deck-vinyl-glow"></div>
+
+                <!-- Subtle floating visualizer mode selector -->
+                <div class="viz-floating-controls" style="position: absolute; bottom: 15px; left: 15px; z-index: 5; display: flex; align-items: center; gap: 6px; background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(12px); padding: 4px 8px; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.1); font-size: 0.72rem; color: #fff;">
+                    <span style="opacity: 0.8; font-weight: 500; font-family: var(--font-sans); margin-right: 4px; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.5px;">Visualizer:</span>
+                    <button class="viz-floating-btn" [style.background]="vizType() === 'bars' ? 'var(--primary)' : 'transparent'" [style.color]="vizType() === 'bars' ? '#000' : '#fff'" style="border: none; outline: none; cursor: pointer; padding: 4px 10px; border-radius: 12px; font-size: 0.68rem; font-weight: 600; transition: all 0.25s;" (click)="setVizType('bars')">Bars</button>
+                    <button class="viz-floating-btn" [style.background]="vizType() === 'wave' ? 'var(--primary)' : 'transparent'" [style.color]="vizType() === 'wave' ? '#000' : '#fff'" style="border: none; outline: none; cursor: pointer; padding: 4px 10px; border-radius: 12px; font-size: 0.68rem; font-weight: 600; transition: all 0.25s;" (click)="setVizType('wave')">Wave</button>
+                    <button class="viz-floating-btn" [style.background]="vizType() === 'circle' ? 'var(--primary)' : 'transparent'" [style.color]="vizType() === 'circle' ? '#000' : '#fff'" style="border: none; outline: none; cursor: pointer; padding: 4px 10px; border-radius: 12px; font-size: 0.68rem; font-weight: 600; transition: all 0.25s;" (click)="setVizType('circle')">Scope</button>
+                </div>
+
+                <!-- Float Video Layer (shown only for MP4s) -->
+                <div class="video-container" [class.active]="currentTrack()?.isVid">
+                    <video #playerVideo id="player-video" playsinline></video>
+                    <!-- Enlarge/Maximize Button overlay -->
+                    <button class="btn" id="btn-enlarge-video" [title]="isEnlarged() ? 'Collapse Video/Visualizer' : 'Enlarge Video/Visualizer'" style="position: absolute; top: 15px; right: 15px; z-index: 5; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(10px); width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.1); color: #fff;" (click)="toggleTheaterMode()">
+                        <i [attr.data-lucide]="isEnlarged() ? 'minimize-2' : 'maximize-2'"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Media Player Control Deck -->
+            <div class="controls-pane">
+                <!-- Progress Bar slider (Full Width on Top) -->
+                <div class="progress-container">
+                    <input type="range" class="slider-base" id="progress-slider" min="0" max="100" [value]="progress()" (input)="onProgressChange($event)">
+                    <div class="time-wrapper">
+                        <span>{{ currentTimeLabel() }}</span>
+                        <span>{{ durationTimeLabel() }}</span>
+                    </div>
+                </div>
+
+                <!-- Sleek 3-Column Dashboard below progress slider -->
+                <div class="controls-dashboard">
+                    <div class="song-info">
+                        <h2 class="song-title" id="display-title">{{ displayTitle() }}</h2>
+                        <div class="song-artist" id="display-artist">{{ displayArtist() }}</div>
+                    </div>
+
+                    <!-- Complete Media Button Deck -->
+                    <div class="media-buttons">
+                        <!-- Switch to 伴唱/原唱 -->
+                        <button class="btn btn-secondary" [class.active]="playbackMode() === 'karaoke'" (click)="togglePlaybackMode()" [title]="playbackMode() === 'original' ? 'Switch to Accompaniment (切换到伴唱)' : 'Switch to Original (切换到原唱)'">
+                            <i [attr.data-lucide]="playbackMode() === 'original' ? 'music' : 'mic-off'"></i>
+                        </button>
+                        <!-- Prev song -->
+                        <button class="btn btn-nav" (click)="skipPrev()" title="Previous Song">
+                            <i data-lucide="skip-back"></i>
+                        </button>
+                        <!-- Play / Pause -->
+                        <button class="btn btn-play-pause" (click)="togglePlay()" title="Play / Pause">
+                            <i *ngIf="isPlaying()" data-lucide="pause"></i>
+                            <i *ngIf="!isPlaying()" data-lucide="play"></i>
+                        </button>
+                        <!-- Next song -->
+                        <button class="btn btn-nav" (click)="skipNext()" title="Next Song">
+                            <i data-lucide="skip-forward"></i>
+                        </button>
+                        <!-- Repeat mode toggle -->
+                        <button class="btn btn-secondary" [class.active]="repeatMode() !== 'none'" (click)="toggleRepeat()" [title]="repeatMode() === 'one' ? 'Repeat Song Active' : 'Repeat Song Inactive'">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-repeat" [style.opacity]="repeatMode() === 'none' ? '0.4' : '1'" style="width: 16px; height: 16px; transition: opacity 0.25s;">
+                                <path d="m17 2 4 4-4 4"/>
+                                <path d="M3 11v-1a4 4 0 0 1 4-4h14"/>
+                                <path d="m7 22-4-4 4-4"/>
+                                <path d="M21 13v1a4 4 0 0 1-4 4H3"/>
+                                @if (repeatMode() === 'one') {
+                                    <path d="M11 10h1v4"/>
+                                }
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Volume slider control -->
+                    <div class="volume-wrapper">
+                        <button class="btn" (click)="toggleMute()" title="Mute/Unmute">
+                            <i [attr.data-lucide]="volumeIcon()"></i>
+                        </button>
+                        <input type="range" class="slider-base" id="volume-slider" min="0" max="100" [value]="volume() * 100" (input)="onVolumeChange($event)">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+    </main>
+</div>
+
+<!-- Hidden sync audio tags for AI separation -->
+<audio #aiAudioVocals id="ai-audio-vocals" preload="auto" playsinline></audio>
+<audio #aiAudioInst id="ai-audio-inst" preload="auto" playsinline></audio>
