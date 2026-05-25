@@ -1,8 +1,12 @@
-import { Component, ElementRef, ViewChild, signal, computed, effect, AfterViewInit, OnDestroy } from '@angular/core';
+import { Component, ElementRef, ViewChild, signal, computed, effect, AfterViewInit, OnDestroy, HostListener } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { DragDropModule, CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 
 @Component({
   selector: 'app-root',
-  imports: [],
+  standalone: true,
+  imports: [CommonModule, FormsModule, DragDropModule],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
@@ -15,6 +19,8 @@ export class App implements AfterViewInit, OnDestroy {
   @ViewChild('aiAudioInst') instRef!: ElementRef<HTMLAudioElement>;
   @ViewChild('splitSourceSelect') splitSourceRef!: ElementRef<HTMLSelectElement>;
   @ViewChild('apiTokenInput') apiTokenRef!: ElementRef<HTMLInputElement>;
+  @ViewChild('safariSourceFolder') safariSourceFolder!: ElementRef<HTMLInputElement>;
+  @ViewChild('safariOutputFolder') safariOutputFolder!: ElementRef<HTMLInputElement>;
 
   // Signal State Management
   audioContextInitialized = signal(false);
@@ -27,6 +33,16 @@ export class App implements AfterViewInit, OnDestroy {
   volume = signal(0.8);
   vizType = signal('bars'); // 'bars', 'wave', 'circle'
   isEnlarged = signal(false);
+  sourceDirHandle = signal<any>(null);
+  outputDirHandle = signal<any>(null);
+  safariSourceFiles = signal<File[]>([]);
+  safariOutputFiles = signal<File[]>([]);
+
+  isLibraryExpanded = signal(false);
+
+  // Settings State
+  showSettings = signal(false);
+  backendUrl = signal('http://localhost:8000');
 
   // AI separation state signals
   selectedEngine = signal('local_demucs');
@@ -35,37 +51,57 @@ export class App implements AfterViewInit, OnDestroy {
   apiTokenPlaceholder = computed(() => 'Enter Replicate API Token (starts with r8_)');
   apiTokenTitle = computed(() => 'Required for Replicate (starts with r8_). Generous free credits on signup!');
 
-  playlist = signal<any[]>([]);
+  localLibrary = signal<any[]>([]);
+  playQueue = signal<any[]>([]);
+
+  searchQuery = signal<string>('');
+  filteredLocalLibrary = computed(() => {
+    const query = this.searchQuery().toLowerCase();
+    if (!query) return this.localLibrary();
+    return this.localLibrary().filter(track => track.name.toLowerCase().includes(query));
+  });
+
+  displayLimit: number = 30;
+  libraryDisplayLimit = signal<number>(this.displayLimit);
+  displayedLocalLibrary = computed(() => {
+    return this.filteredLocalLibrary().slice(0, this.libraryDisplayLimit());
+  });
 
   progress = signal(0);
   currentTimeLabel = signal('0:00');
   durationTimeLabel = signal('0:00');
 
+  // Lyrics State
+  lyrics = signal<{time: number, text: string}[]>([]);
+  currentLyricIndex = signal<number>(-1);
+  showLyrics = signal<boolean>(false);
+  isTranscribing = signal<boolean>(false);
+  subtitleMode = signal<boolean>(false);
+
   // Derived computed state
-  currentTrack = computed(() => this.playlist().length > 0 ? this.playlist()[this.currentTrackIndex()] : null);
+  currentTrack = computed(() => this.playQueue().length > 0 ? this.playQueue()[this.currentTrackIndex()] : null);
   displayTitle = computed(() => this.currentTrack() ? this.currentTrack().name : 'No Song Loaded');
-  displayStatus = computed(() => {
+
+  // Dynamic Artist Text Mapping based on Splitting State
+  displayArtist = computed(() => {
     const track = this.currentTrack();
     if (!track) {
       return 'Please upload an audio or video file';
     }
 
-    // 1. If the music is currently in the middle of splitting
+    // 1. If the music is currently splitting
     if (this.showProgressBar()) {
       return 'AI Splitting in progress... Please wait.';
     }
 
     // 2. If the music has successfully been split
     if (track.hasAI) {
-      return 'isSplitted';
+      return `${track.artist} (AI Separated)`;
     }
 
     // 3. Default message if not split and not splitting
-    return 'Ready to split';
+    return `${track.artist} (Ready to split)`;
   });
-
-  // Computed icon for the play/pause state change loop
-  playPauseIcon = computed(() => this.isPlaying() ? 'pause' : 'play');
 
   volumeIcon = computed(() => {
     const vol = this.volume();
@@ -75,13 +111,13 @@ export class App implements AfterViewInit, OnDestroy {
   });
 
   isSplitBtnDisabled = computed(() => {
-    if (this.playlist().length === 0) return true;
+    if (this.playQueue().length === 0) return true;
     const track = this.currentTrack();
     return track && track.hasAI;
   });
 
   splitBtnText = computed(() => {
-    if (this.playlist().length === 0) return 'Upload song to split';
+    if (this.playQueue().length === 0) return 'Upload song to split';
     return 'Split Song with AI';
   });
 
@@ -117,25 +153,19 @@ export class App implements AfterViewInit, OnDestroy {
   private dataArray: any = new Uint8Array();
   private animationFrameId = 0;
 
+
   constructor() {
-    // Automatically trigger Lucide icons update on state changes
-    effect(() => {
-      this.playlist();
-      this.currentTrackIndex();
-      this.playbackMode();
-      this.repeatMode();
-      this.isPlaying();
-      this.playPauseIcon();
-      this.isShuffle();
-      this.isMuted();
-      this.volumeIcon();
-      this.showTokenInput();
-      this.triggerLucideRefresh();
-    });
+    // Load backend URL from local storage on init if available
+    if (typeof window !== 'undefined' && window.localStorage) {
+      const savedUrl = localStorage.getItem('sonix_backend_url');
+      if (savedUrl) {
+        this.backendUrl.set(savedUrl);
+      }
+    }
   }
 
   ngAfterViewInit() {
-    this.triggerLucideRefresh();
+    
 
     // Bind video ended listener
     const video = this.videoRef.nativeElement;
@@ -259,7 +289,7 @@ export class App implements AfterViewInit, OnDestroy {
 
   private updateDSPGains() {
     if (!this.audioContextInitialized()) return;
-    if (this.playlist().length === 0) return;
+    if (this.playQueue().length === 0) return;
 
     const track = this.currentTrack();
     const hasAI = track && track.hasAI;
@@ -301,14 +331,21 @@ export class App implements AfterViewInit, OnDestroy {
   // --- Playlist & Track Actions ---
 
   selectTrack(index: number) {
-    if (this.playlist().length === 0) return;
-    if (index < 0 || index >= this.playlist().length) return;
+    if (this.playQueue().length === 0) return;
+    if (index < 0 || index >= this.playQueue().length) return;
 
     const wasPlaying = this.isPlaying();
     this.pauseMedia();
 
     this.currentTrackIndex.set(index);
-    const track = this.playlist()[index];
+    const track = this.playQueue()[index];
+
+    // Clear previous lyrics when switching tracks
+    this.lyrics.set([]);
+    this.currentLyricIndex.set(-1);
+    
+    // Attempt to load locally cached AI lyrics if available
+    this.tryLoadLocalLyrics(track);
 
     const video = this.videoRef.nativeElement;
     const vocals = this.vocalsRef.nativeElement;
@@ -336,7 +373,7 @@ export class App implements AfterViewInit, OnDestroy {
   }
 
   playMedia() {
-    if (this.playlist().length === 0) return;
+    if (this.playQueue().length === 0) return;
     this.initAudio();
 
     if (this.audioCtx && this.audioCtx.state === 'suspended') {
@@ -356,21 +393,19 @@ export class App implements AfterViewInit, OnDestroy {
     video.play().catch(e => { });
     this.isPlaying.set(true);
     this.updateDSPGains();
-    this.triggerLucideRefresh();
   }
 
   pauseMedia() {
-    if (this.playlist().length === 0) return;
+    if (this.playQueue().length === 0) return;
 
     this.vocalsRef.nativeElement.pause();
     this.instRef.nativeElement.pause();
     this.videoRef.nativeElement.pause();
     this.isPlaying.set(false);
-    this.triggerLucideRefresh();
   }
 
   togglePlay() {
-    if (this.playlist().length === 0) return;
+    if (this.playQueue().length === 0) return;
     if (this.isPlaying()) {
       this.pauseMedia();
     } else {
@@ -378,22 +413,85 @@ export class App implements AfterViewInit, OnDestroy {
     }
   }
 
-  skipNext() {
-    if (this.playlist().length === 0) return;
+  @HostListener('window:keydown', ['$event'])
+  handleGlobalKeydown(event: KeyboardEvent) {
+    const target = event.target as HTMLElement;
+    if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') return;
+
+    if (event.code === 'Space') {
+      event.preventDefault();
+      this.togglePlay();
+    } else if (event.key === 'v' || event.key === 'V') {
+      event.preventDefault();
+      this.togglePlaybackMode();
+    } else if (event.shiftKey && event.key === '>') {
+      event.preventDefault();
+      this.skipNext();
+    } else if (event.shiftKey && event.key === '<') {
+      event.preventDefault();
+      this.skipPrev();
+    } else if (event.key === 'm' || event.key === 'M') {
+      event.preventDefault();
+      this.toggleMute();
+    } else if (event.key === 'l' || event.key === 'L') {
+      event.preventDefault();
+      this.toggleLyrics();
+    } else if (event.key === 'f' || event.key === 'F') {
+      event.preventDefault();
+      this.toggleTheaterMode();
+    } else if (event.key === 'Escape') {
+      if (this.isEnlarged()) {
+        event.preventDefault();
+        this.toggleTheaterMode();
+      }
+    }
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent) {
+    if (this.isLibraryExpanded()) {
+      const target = event.target as HTMLElement;
+      if (!target.closest('.floating-library-panel') && !target.closest('.btn-floating-library')) {
+        this.isLibraryExpanded.set(false);
+      }
+    }
+  }
+
+  skipNext(consume = true) {
+    if (this.playQueue().length === 0) return;
+
+    let queue = [...this.playQueue()];
     let nextIndex = this.currentTrackIndex() + 1;
+
+    if (consume) {
+      const currentIndex = this.currentTrackIndex();
+      queue.splice(currentIndex, 1);
+      this.playQueue.set(queue);
+
+      if (queue.length === 0) {
+        this.pauseMedia();
+        this.currentTrackIndex.set(0);
+        return;
+      }
+
+      // Because we removed the item, the next item slides into the current index
+      nextIndex = currentIndex;
+    }
+
     if (this.isShuffle()) {
-      nextIndex = Math.floor(Math.random() * this.playlist().length);
-    } else if (nextIndex >= this.playlist().length) {
+      nextIndex = Math.floor(Math.random() * queue.length);
+    } else if (nextIndex >= queue.length) {
       nextIndex = 0;
     }
+
     this.selectTrack(nextIndex);
   }
 
   skipPrev() {
-    if (this.playlist().length === 0) return;
+    if (this.playQueue().length === 0) return;
     let prevIndex = this.currentTrackIndex() - 1;
     if (prevIndex < 0) {
-      prevIndex = this.playlist().length - 1;
+      prevIndex = this.playQueue().length - 1;
     }
     this.selectTrack(prevIndex);
   }
@@ -421,7 +519,7 @@ export class App implements AfterViewInit, OnDestroy {
   // --- Dynamic Slider Controls ---
 
   onProgressChange(e: Event) {
-    if (this.playlist().length === 0) return;
+    if (this.playQueue().length === 0) return;
     const slider = e.target as HTMLInputElement;
     const percent = parseFloat(slider.value);
 
@@ -451,7 +549,7 @@ export class App implements AfterViewInit, OnDestroy {
   togglePlaybackMode() {
     const nextMode = this.playbackMode() === 'original' ? 'karaoke' : 'original';
     this.setPlaybackMode(nextMode);
-    this.triggerLucideRefresh();
+    
   }
 
   setVizType(viz: string) {
@@ -467,6 +565,168 @@ export class App implements AfterViewInit, OnDestroy {
 
   triggerFileInput() {
     this.fileInputRef.nativeElement.click();
+  }
+
+  async handleOutputFolderSelect(event: Event) {
+    event.stopPropagation();
+    if (!(window as any).showDirectoryPicker) {
+      this.safariOutputFolder.nativeElement.click();
+      return;
+    }
+    try {
+      const dirHandle = await (window as any).showDirectoryPicker({
+        mode: 'readwrite'
+      });
+      this.outputDirHandle.set(dirHandle);
+      if (this.sourceDirHandle()) {
+        await this.scanSourceFolder();
+      }
+    } catch (err) {
+      console.error("Output folder selection failed:", err);
+    }
+  }
+
+  async handleFolderSelect(event: Event) {
+    event.stopPropagation();
+    if (!(window as any).showDirectoryPicker) {
+      this.safariSourceFolder.nativeElement.click();
+      return;
+    }
+    try {
+      const dirHandle = await (window as any).showDirectoryPicker({
+        mode: 'readwrite'
+      });
+      this.sourceDirHandle.set(dirHandle);
+      await this.scanSourceFolder();
+    } catch (err) {
+      console.error("Folder selection failed:", err);
+    }
+  }
+
+  onSafariSourceFolderSelected(e: Event) {
+    const input = e.target as HTMLInputElement;
+    if (input.files && input.files.length > 0) {
+      this.safariSourceFiles.set(Array.from(input.files));
+      this.scanSourceFolder();
+    }
+  }
+
+  onSafariOutputFolderSelected(e: Event) {
+    const input = e.target as HTMLInputElement;
+    if (input.files && input.files.length > 0) {
+      this.safariOutputFiles.set(Array.from(input.files));
+      if (this.sourceDirHandle() || this.safariSourceFiles().length > 0) {
+        this.scanSourceFolder();
+      }
+    }
+  }
+
+  async scanSourceFolder() {
+    if (!this.sourceDirHandle() && this.safariSourceFiles().length === 0) return;
+    try {
+      const currentPlaylist: any[] = [];
+
+      if (this.sourceDirHandle()) {
+        for await (const entry of this.sourceDirHandle().values()) {
+          if (entry.kind === 'file') {
+            const name = entry.name.toLowerCase();
+            if (name.endsWith('.mp3') || name.endsWith('.wav') || name.endsWith('.m4a') || name.endsWith('.mp4')) {
+              const file = await entry.getFile();
+
+              const baseName = file.name.replace(/\.[^/.]+$/, "");
+              let stems: { vocals: File | null, inst: File, hasLyrics?: boolean } | null = null;
+              const targetDir = this.outputDirHandle() ? this.outputDirHandle() : this.sourceDirHandle();
+              try {
+                const songFolder = await targetDir.getDirectoryHandle(baseName);
+                const instHandle = await songFolder.getFileHandle('accompaniment.wav');
+                let vocalsFile = null;
+                try {
+                  const vocalsHandle = await songFolder.getFileHandle('vocals.wav');
+                  vocalsFile = await vocalsHandle.getFile();
+                } catch (e) { }
+                
+                let hasLyrics = false;
+                try {
+                  await songFolder.getFileHandle('lyrics.lrc');
+                  hasLyrics = true;
+                } catch (e) {}
+
+                stems = {
+                  vocals: vocalsFile,
+                  inst: await instHandle.getFile(),
+                  hasLyrics: hasLyrics
+                };
+                console.log(`Auto-detected stems for: ${baseName}`);
+              } catch (e) { }
+
+              this.processUploadedFile(file, true, currentPlaylist, stems);
+            }
+          }
+        }
+      } else if (this.safariSourceFiles().length > 0) {
+        const files = this.safariSourceFiles();
+        for (const file of files) {
+          const name = file.name.toLowerCase();
+          if (name.endsWith('.mp3') || name.endsWith('.wav') || name.endsWith('.m4a') || name.endsWith('.mp4')) {
+            const baseName = file.name.replace(/\.[^/.]+$/, "");
+            let stems: { vocals: File | null, inst: File, hasLyrics?: boolean } | null = null;
+
+            const targetFiles = this.safariOutputFiles().length > 0 ? this.safariOutputFiles() : files;
+            const vocalsFile = targetFiles.find(f => f.webkitRelativePath.includes(`${baseName}/vocals.wav`));
+            const instFile = targetFiles.find(f => f.webkitRelativePath.includes(`${baseName}/accompaniment.wav`));
+
+            if (instFile) {
+              stems = { vocals: vocalsFile || null, inst: instFile };
+              console.log(`Auto-detected Safari stems for: ${baseName}`);
+            }
+
+            this.processUploadedFile(file, true, currentPlaylist, stems);
+          }
+        }
+      }
+
+      // Sort the library alphabetically by name, respecting numbers (e.g., "Track 2" comes before "Track 10")
+      currentPlaylist.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
+      this.localLibrary.set(currentPlaylist);
+
+      // Cross-sync stem status between play queue and local library!
+      const queue = this.playQueue();
+      let queueUpdated = false;
+      for (const t of currentPlaylist) {
+        const match = queue.find(q => q.name === t.name);
+        if (match) {
+          // If queue has it but library doesn't
+          if (match.hasAI && !t.hasAI) t.hasAI = true;
+          if (match.hasLyrics && !t.hasLyrics) t.hasLyrics = true;
+          
+          // If library has it but queue doesn't
+          if (!match.hasAI && t.hasAI || !match.hasLyrics && t.hasLyrics) {
+            match.hasAI = t.hasAI || match.hasAI;
+            match.aiVocalsUrl = t.aiVocalsUrl || match.aiVocalsUrl;
+            match.aiInstUrl = t.aiInstUrl || match.aiInstUrl;
+            match.hasLyrics = t.hasLyrics || match.hasLyrics;
+            queueUpdated = true;
+            
+            // Hot-load into audio engines if it's the current track
+            if (this.currentTrack() === match && match.aiInstUrl) {
+              this.vocalsRef.nativeElement.src = match.aiVocalsUrl;
+              this.instRef.nativeElement.src = match.aiInstUrl;
+              this.vocalsRef.nativeElement.load();
+              this.instRef.nativeElement.load();
+            }
+          }
+        }
+      }
+
+      // Always trigger reactivity to ensure displayArtist, track state, and buttons update instantly
+      this.playQueue.set([...queue]);
+
+      if (currentPlaylist.length === 0) {
+        alert("No supported media files found in this folder.");
+      }
+    } catch (err) {
+      console.error("Folder scan failed:", err);
+    }
   }
 
   onFileSelected(e: Event) {
@@ -495,34 +755,50 @@ export class App implements AfterViewInit, OnDestroy {
     }
   }
 
-  private processUploadedFile(file: File) {
-    const isVideo = file.type.startsWith('video/');
+  private processUploadedFile(file: File, skipPlay: boolean = false, bulkList: any[] | null = null, existingStems: { vocals: File | null, inst: File, hasLyrics?: boolean } | null = null) {
+    const isVideo = file.type.startsWith('video/') || file.name.toLowerCase().endsWith('.mp4');
     const fileURL = URL.createObjectURL(file);
 
-    const newTrack = {
-      id: `custom-${Date.now()}`,
+    const newTrack: any = {
+      id: `custom-${Date.now()}-${Math.random()}`,
       name: file.name.replace(/\.[^/.]+$/, ""),
+      artist: isVideo ? 'Local Video' : 'Local Audio',
       duration: '--:--',
       url: fileURL,
       isVid: isVideo,
       isCustom: true,
-      file: file
+      file: file,
+      hasLyrics: false
     };
 
-    const currentList = [...this.playlist(), newTrack];
-    this.playlist.set(currentList);
-    this.currentTrackIndex.set(currentList.length - 1);
+    if (existingStems && existingStems.inst) {
+      newTrack.hasAI = true;
+      newTrack.aiInstUrl = URL.createObjectURL(existingStems.inst);
+      if (existingStems.vocals) {
+        newTrack.aiVocalsUrl = URL.createObjectURL(existingStems.vocals);
+      } else {
+        newTrack.aiVocalsUrl = '';
+      }
+      if (existingStems.hasLyrics) {
+        newTrack.hasLyrics = true;
+      }
+    }
 
-    // Extract exact track duration
-    const tempMedia = document.createElement(isVideo ? 'video' : 'audio');
-    tempMedia.src = fileURL;
-    tempMedia.addEventListener('loadedmetadata', () => {
-      newTrack.duration = this.formatTime(tempMedia.duration);
-      this.playlist.set([...currentList]);
-    });
+    if (bulkList) {
+      bulkList.push(newTrack);
+    } else {
+      this.localLibrary.set([...this.localLibrary(), newTrack]);
+      const currentList = [...this.playQueue(), newTrack];
+      this.playQueue.set(currentList);
+      if (!skipPlay) {
+        this.currentTrackIndex.set(currentList.length - 1);
+      }
+    }
 
-    this.selectTrack(this.currentTrackIndex());
-    // Auto API-call/Auto playback logic removed here to ensure separation is fully manual.
+    if (!bulkList && !skipPlay) {
+      this.selectTrack(this.currentTrackIndex());
+      // Auto process execution loops blocked here to guarantee separation remains completely manual.
+    }
   }
 
   private formatTime(seconds: number): string {
@@ -539,10 +815,33 @@ export class App implements AfterViewInit, OnDestroy {
   // --- Dynamic AI Separation API Delegation ---
 
   async runAISeparation() {
-    if (this.playlist().length === 0) return;
+    if (this.playQueue().length === 0) return;
     const track = this.currentTrack();
-    if (!track || !track.file) return;
+    if (!track || !track.file || track.hasAI || track.isProcessing) return;
+    await this.processTrackAI(track, true);
+  }
 
+  async batchSplitAll() {
+    const queue = this.playQueue();
+    for (let i = 0; i < queue.length; i++) {
+      const track = queue[i];
+      if (!track.hasAI && track.file && !track.isProcessing) {
+        const isCurrent = (this.currentTrackIndex() === i);
+        await this.processTrackAI(track, isCurrent);
+      }
+    }
+  }
+
+  private updateTrackProgress(track: any, text: string, updateGlobalUI: boolean, width?: string, color?: string) {
+    track.progressText = text;
+    if (updateGlobalUI) {
+      if (width) this.progressFillWidth.set(width);
+      if (color) this.progressColor.set(color);
+      this.progressStatusText.set(text);
+    }
+  }
+
+  async processTrackAI(track: any, updateGlobalUI: boolean = false) {
     const file = track.file;
     const selectedEngine = this.splitSourceRef.nativeElement.value;
     const apiToken = this.apiTokenRef.nativeElement.value.trim();
@@ -552,13 +851,16 @@ export class App implements AfterViewInit, OnDestroy {
       return;
     }
 
-    this.showProgressBar.set(true);
-    this.progressFillWidth.set('10%');
-    this.progressColor.set('var(--primary)');
+    track.isProcessing = true;
+    if (updateGlobalUI) {
+      this.showProgressBar.set(true);
+    }
+
+    this.updateTrackProgress(track, 'Starting...', updateGlobalUI, '10%', 'var(--primary)');
 
     if (selectedEngine === 'cloud_hf') {
       // client-side Hugging Face API call
-      this.progressStatusText.set('Uploading to HF GPU Queue...');
+      this.updateTrackProgress(track, 'Uploading to HF GPU Queue...', updateGlobalUI);
       try {
         const spaceUrl = `https://mohamedrashad-audio-separator.hf.space`;
         const formData = new FormData();
@@ -580,8 +882,7 @@ export class App implements AfterViewInit, OnDestroy {
         const uploadData = await uploadRes.json();
         const uploadedFilePath = uploadData[0];
 
-        this.progressFillWidth.set('45%');
-        this.progressStatusText.set('Separation split in progress on GPU...');
+        this.updateTrackProgress(track, 'Separation split in progress on GPU...', updateGlobalUI, '45%');
 
         const predictHeaders: any = { 'Content-Type': 'application/json' };
         if (apiToken) {
@@ -602,42 +903,43 @@ export class App implements AfterViewInit, OnDestroy {
         const vocalsPath = predictData.data[0].name || predictData.data[0];
         const instPath = predictData.data[1].name || predictData.data[1];
 
-        this.progressFillWidth.set('75%');
-        this.progressStatusText.set('Downloading isolated stems...');
+        this.updateTrackProgress(track, 'Downloading isolated stem...', updateGlobalUI, '75%');
 
-        const vocalsBlob = await fetch(`${spaceUrl}/file=${vocalsPath}`).then(r => r.blob());
         const instBlob = await fetch(`${spaceUrl}/file=${instPath}`).then(r => r.blob());
 
-        track.aiVocalsUrl = URL.createObjectURL(vocalsBlob);
+        track.aiVocalsUrl = '';
         track.aiInstUrl = URL.createObjectURL(instBlob);
         track.hasAI = true;
+        track.isProcessing = false;
 
-        this.progressFillWidth.set('100%');
-        this.progressStatusText.set('AI Cloud Stems Loaded!');
+        this.updateTrackProgress(track, 'AI Cloud Stems Loaded!', updateGlobalUI, '100%');
 
-        this.selectTrack(this.currentTrackIndex());
-        setTimeout(() => this.playMedia(), 150);
-
-        setTimeout(() => {
-          this.showProgressBar.set(false);
-        }, 3000);
+        if (updateGlobalUI) {
+          this.selectTrack(this.currentTrackIndex());
+          setTimeout(() => this.playMedia(), 150);
+          setTimeout(() => {
+            this.showProgressBar.set(false);
+          }, 3000);
+        }
 
       } catch (error: any) {
         console.error(error);
-        this.progressFillWidth.set('100%');
-        this.progressColor.set('var(--accent)');
-        this.progressStatusText.set('Cloud Queue Congested');
-        setTimeout(() => {
-          this.showProgressBar.set(false);
-          alert("Hugging Face API failed. Please try Local AI or local DSP.");
-        }, 3000);
+        track.isProcessing = false;
+        this.updateTrackProgress(track, 'Cloud Queue Congested', updateGlobalUI, '100%', 'var(--accent)');
+
+        if (updateGlobalUI) {
+          setTimeout(() => {
+            this.showProgressBar.set(false);
+            alert("Hugging Face API failed. Please try Local AI or local DSP.");
+          }, 3000);
+        }
       }
     } else {
       // Server-side Local or Replicate split
-      this.progressStatusText.set(selectedEngine === 'cloud_replicate'
+      const statusText = selectedEngine === 'cloud_replicate'
         ? 'Uploading to Replicate AI Cloud...'
-        : 'Uploading to Local Processor...'
-      );
+        : 'Uploading to Local Processor...';
+      this.updateTrackProgress(track, statusText, updateGlobalUI);
 
       try {
         const formData = new FormData();
@@ -646,14 +948,12 @@ export class App implements AfterViewInit, OnDestroy {
         formData.append('token', apiToken);
 
         if (selectedEngine === 'cloud_replicate') {
-          this.progressFillWidth.set('35%');
-          this.progressStatusText.set('Separating on high-speed NVIDIA Cloud GPUs (HTDemucs)...');
+          this.updateTrackProgress(track, 'Separating on high-speed NVIDIA Cloud GPUs (HTDemucs)...', updateGlobalUI, '35%');
         } else {
-          this.progressFillWidth.set('30%');
-          this.progressStatusText.set('Splitting stems locally with Neural Networks...');
+          this.updateTrackProgress(track, 'Splitting stems locally with Neural Networks...', updateGlobalUI, '30%');
         }
 
-        const response = await fetch('http://localhost:8000/api/separate', {
+        const response = await fetch(`${this.backendUrl()}/api/separate`, {
           method: 'POST',
           body: formData
         });
@@ -663,28 +963,71 @@ export class App implements AfterViewInit, OnDestroy {
         const result = await response.json();
 
         if (result.status === 'success') {
-          this.progressFillWidth.set('85%');
-          this.progressStatusText.set('Loading custom WAV stems...');
+          this.updateTrackProgress(track, 'Loading custom WAV stem...', updateGlobalUI, '85%');
 
-          const vocalsBlob = await fetch(result.vocals).then(r => r.blob());
-          const instBlob = await fetch(result.instrumental).then(r => r.blob());
+          const encodedInstUrl = `${this.backendUrl()}${encodeURI(result.instrumental)}`;
+          const instBlob = await fetch(encodedInstUrl).then(r => r.blob());
 
-          track.aiVocalsUrl = URL.createObjectURL(vocalsBlob);
+          // SAVE TO LOCAL DIRECTORY IF AVAILABLE
+          const saveTarget = this.outputDirHandle() || this.sourceDirHandle();
+          if (saveTarget) {
+            try {
+              this.updateTrackProgress(track, 'Saving stem to local folder...', updateGlobalUI);
+              const songFolder = await saveTarget.getDirectoryHandle(track.name, { create: true });
+
+              const instHandle = await songFolder.getFileHandle('accompaniment.wav', { create: true });
+              const instWritable = await instHandle.createWritable();
+              await instWritable.write(instBlob);
+              await instWritable.close();
+              console.log("Stem saved successfully to local directory!");
+            } catch (e) {
+              console.error("Failed to save to local directory:", e);
+            }
+          } else if (!(window as any).showDirectoryPicker) {
+            // Safari Fallback: Trigger browser downloads
+            this.updateTrackProgress(track, 'Downloading stem to browser...', updateGlobalUI);
+            try {
+              const iLink = document.createElement('a');
+              iLink.href = URL.createObjectURL(instBlob);
+              iLink.download = `${track.name}_accompaniment.wav`;
+              iLink.click();
+              console.log("Stem downloaded via browser fallback.");
+            } catch (e) {
+              console.error("Failed to trigger browser download fallback:", e);
+            }
+          }
+
+          // Clean up temp files on server now that blobs are in browser memory
+          try {
+            await fetch(`${this.backendUrl()}/api/cleanup`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ songName: track.name })
+            });
+            console.log("Cleaned up temporary stems on server.");
+          } catch (e) {
+            console.error("Failed to clean up temp stems:", e);
+          }
+
+          track.aiVocalsUrl = '';
           track.aiInstUrl = URL.createObjectURL(instBlob);
           track.hasAI = true;
+          track.isProcessing = false;
+          this.syncTrackToLibrary(track);
 
-          this.progressFillWidth.set('100%');
-          this.progressStatusText.set(selectedEngine === 'cloud_replicate'
+          const loadedText = selectedEngine === 'cloud_replicate'
             ? 'HTDemucs Studio Stems Loaded!'
-            : 'Local Demucs AI Stems Loaded!'
-          );
+            : 'Local Demucs AI Stems Loaded!';
+          this.updateTrackProgress(track, loadedText, updateGlobalUI, '100%');
 
-          this.selectTrack(this.currentTrackIndex());
-          setTimeout(() => this.playMedia(), 150);
+          if (updateGlobalUI) {
+            this.selectTrack(this.currentTrackIndex());
+            setTimeout(() => this.playMedia(), 150);
 
-          setTimeout(() => {
-            this.showProgressBar.set(false);
-          }, 3000);
+            setTimeout(() => {
+              this.showProgressBar.set(false);
+            }, 3000);
+          }
 
         } else {
           throw new Error(result.message || "Separation process failed.");
@@ -692,59 +1035,256 @@ export class App implements AfterViewInit, OnDestroy {
 
       } catch (error: any) {
         console.error(error);
-        this.progressFillWidth.set('100%');
-        this.progressColor.set('var(--accent)');
-        this.progressStatusText.set('Separation Process Failed');
-        setTimeout(() => {
-          this.showProgressBar.set(false);
-          alert("Separation Failed: " + error.message);
-        }, 3000);
+        track.isProcessing = false;
+        this.updateTrackProgress(track, 'Separation Process Failed', updateGlobalUI, '100%', 'var(--accent)');
+
+        if (updateGlobalUI) {
+          setTimeout(() => {
+            this.showProgressBar.set(false);
+            alert("Backend processing failed. Is the Python server running?");
+          }, 3000);
+        }
       }
     }
+  }
+
+  // --- Lyrics Integration ---
+
+  toggleLyrics() {
+    this.showLyrics.update(v => !v);
+  }
+
+  pokeLyricsProcessor() {
+    if (this.isTranscribing()) return; // Already busy
+
+    const queue = this.playQueue();
+    if (queue.length === 0) return;
+
+    // Prioritize current track, then next tracks in order
+    const currentIndex = this.currentTrackIndex();
+    let trackToProcess = null;
+
+    // 1. Check current track
+    if (currentIndex >= 0 && currentIndex < queue.length) {
+      if (!queue[currentIndex].hasLyrics && !queue[currentIndex].isGeneratingLyrics && queue[currentIndex].file) {
+        trackToProcess = queue[currentIndex];
+      }
+    }
+
+    // 2. If current track is fine, check upcoming tracks
+    if (!trackToProcess) {
+      for (let i = currentIndex + 1; i < queue.length; i++) {
+        if (!queue[i].hasLyrics && !queue[i].isGeneratingLyrics && queue[i].file) {
+          trackToProcess = queue[i];
+          break;
+        }
+      }
+    }
+
+    if (trackToProcess) {
+      if (!trackToProcess.lyricsChecked) {
+        // We haven't verified if the server has the lyrics cached yet. Check first!
+        this.tryLoadLocalLyrics(trackToProcess);
+      } else {
+        // We've already verified the server doesn't have it, safe to generate!
+        this.generateAILyrics(trackToProcess);
+      }
+    }
+  }
+
+  async generateAILyrics(targetTrack?: any) {
+    const track = targetTrack || this.currentTrack();
+    if (!track || !track.file) {
+      alert("No local file available to transcribe. Only local files can be transcribed.");
+      return;
+    }
+
+    track.isGeneratingLyrics = true;
+    this.isTranscribing.set(true);
+    const formData = new FormData();
+    formData.append("file", track.file);
+
+    try {
+      const response = await fetch(`${this.backendUrl()}/api/transcribe`, {
+        method: 'POST',
+        body: formData
+      });
+      
+      if (!response.ok) {
+        throw new Error("Server returned " + response.status);
+      }
+      
+      const result = await response.json();
+      if (result.status === 'success' && result.syncedLyrics) {
+        if (track === this.currentTrack()) {
+          this.parseLRC(result.syncedLyrics);
+        }
+        track.hasLyrics = true;
+        this.syncTrackToLibrary(track);
+        
+        // Save to local FileSystem API folder so the user has the LRC file permanently
+        const saveTarget = this.outputDirHandle() || this.sourceDirHandle();
+        if (saveTarget) {
+          try {
+            // Save inside the same subfolder where accompaniment.wav goes
+            const songFolder = await saveTarget.getDirectoryHandle(track.name, { create: true });
+            const lrcHandle = await songFolder.getFileHandle('lyrics.lrc', { create: true });
+            const lrcWritable = await lrcHandle.createWritable();
+            await lrcWritable.write(result.syncedLyrics);
+            await lrcWritable.close();
+            console.log("Lyrics saved successfully to local stems directory!");
+          } catch (e) {
+            console.error("Failed to save lyrics to local directory:", e);
+          }
+        }
+      } else {
+        alert("AI Transcription failed or returned empty lyrics.");
+      }
+    } catch (e) {
+      console.error("Transcription error:", e);
+      alert("Failed to transcribe. Is the Python server running with faster-whisper installed?");
+    } finally {
+      track.isGeneratingLyrics = false;
+      this.isTranscribing.set(false);
+      // Once done, check if there's another track in the queue waiting for lyrics!
+      setTimeout(() => this.pokeLyricsProcessor(), 1000);
+    }
+  }
+
+  async tryLoadLocalLyrics(track: any) {
+    if (!track.isCustom || !track.file) return;
+    
+    // Mark as checked so the background processor knows we've already asked the server
+    track.lyricsChecked = true;
+
+    // the song name used for stems folder is the file name without extension
+    const nameWithoutExt = track.file.name.substring(0, track.file.name.lastIndexOf('.'));
+    const lrcUrl = `${this.backendUrl()}/stems/${encodeURIComponent(nameWithoutExt)}/lyrics.lrc`;
+    
+    try {
+      const response = await fetch(lrcUrl);
+      if (response.ok) {
+        const lrcText = await response.text();
+        if (this.currentTrack() === track) {
+          this.parseLRC(lrcText);
+        }
+        track.hasLyrics = true;
+        this.syncTrackToLibrary(track);
+
+        // Save to local FileSystem API folder so the user has the LRC file permanently, if we have access
+        const saveTarget = this.outputDirHandle() || this.sourceDirHandle();
+        if (saveTarget) {
+          try {
+            const songFolder = await saveTarget.getDirectoryHandle(track.name, { create: true });
+            const lrcHandle = await songFolder.getFileHandle('lyrics.lrc', { create: true });
+            const lrcWritable = await lrcHandle.createWritable();
+            await lrcWritable.write(lrcText);
+            await lrcWritable.close();
+          } catch (e) {
+            // Already exists or permission denied, ignore silently
+          }
+        }
+      }
+    } catch (e) { }
+    
+    // After checking local cache, poke the background processor to auto-generate if needed
+    this.pokeLyricsProcessor();
+  }
+
+  parseLRC(lrcText: string) {
+    const lines = lrcText.split('\n');
+    const parsedLyrics: {time: number, text: string}[] = [];
+    const timeRegex = /\[(\d{2}):(\d{2}(?:\.\d{2,3})?)\](.*)/;
+
+    for (const line of lines) {
+      const match = timeRegex.exec(line);
+      if (match) {
+        const minutes = parseInt(match[1], 10);
+        const seconds = parseFloat(match[2]);
+        const text = match[3].trim();
+        const totalSeconds = (minutes * 60) + seconds;
+        parsedLyrics.push({ time: totalSeconds, text });
+      }
+    }
+
+    this.lyrics.set(parsedLyrics);
   }
 
   // --- HTML5 Audio View Events ---
 
   private onTimeUpdate() {
     const video = this.videoRef.nativeElement;
-    if (this.playlist().length === 0 || isNaN(video.duration)) return;
+    if (this.playQueue().length === 0 || isNaN(video.duration)) return;
 
     const current = video.currentTime;
     const duration = video.duration;
 
     this.progress.set((current / duration) * 100);
-    this.currentTimeLabel.set(this.formatTime(current));
-    this.durationTimeLabel.set(this.formatTime(duration));
+    const currentStr = this.formatTime(current);
+    const durationStr = this.formatTime(duration);
+    
+    this.currentTimeLabel.set(currentStr);
+    this.durationTimeLabel.set(durationStr);
+
+    // Sync Lyrics
+    const lyricsList = this.lyrics();
+    if (lyricsList.length > 0 && this.showLyrics()) {
+      let activeIndex = -1;
+      for (let i = 0; i < lyricsList.length; i++) {
+        if (current >= lyricsList[i].time) {
+          activeIndex = i;
+        } else {
+          break;
+        }
+      }
+      if (this.currentLyricIndex() !== activeIndex) {
+        this.currentLyricIndex.set(activeIndex);
+        // Auto-scroll to the active lyric
+        setTimeout(() => {
+          const activeEl = document.querySelector('.lyric-line.active');
+          if (activeEl) {
+            activeEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        }, 50);
+      }
+    }
 
     // Stems drift-guard synchronization check
     const track = this.currentTrack();
-    if (track && track.hasAI && this.isPlaying()) {
-      const vocals = this.vocalsRef.nativeElement;
-      const inst = this.instRef.nativeElement;
-      const threshold = 0.25;
-
-      if (Math.abs(vocals.currentTime - current) > threshold) {
-        vocals.currentTime = current;
+    if (track) {
+      if (track.duration === '--:--') {
+        track.duration = durationStr;
       }
-      if (Math.abs(inst.currentTime - current) > threshold) {
-        inst.currentTime = current;
+      
+      if (track.hasAI && this.isPlaying()) {
+        const vocals = this.vocalsRef.nativeElement;
+        const inst = this.instRef.nativeElement;
+        const threshold = 0.25;
+
+        if (Math.abs(vocals.currentTime - current) > threshold) {
+          vocals.currentTime = current;
+        }
+        if (Math.abs(inst.currentTime - current) > threshold) {
+          inst.currentTime = current;
+        }
       }
     }
   }
 
   private onEnded() {
-    if (this.playlist().length === 0) return;
+    if (this.playQueue().length === 0) return;
     if (this.repeatMode() === 'one') {
       const video = this.videoRef.nativeElement;
       video.currentTime = 0;
       video.play().catch(e => { });
     } else {
       this.skipNext();
+      setTimeout(() => this.playMedia(), 150);
     }
   }
 
   private onPlay() {
-    if (this.playlist().length === 0) return;
+    if (this.playQueue().length === 0) return;
     const track = this.currentTrack();
     if (track && track.hasAI && this.playbackMode() !== 'original') {
       this.vocalsRef.nativeElement.play().catch(e => { });
@@ -755,7 +1295,7 @@ export class App implements AfterViewInit, OnDestroy {
   }
 
   private onPause() {
-    if (this.playlist().length === 0) return;
+    if (this.playQueue().length === 0) return;
     this.vocalsRef.nativeElement.pause();
     this.instRef.nativeElement.pause();
     this.isPlaying.set(false);
@@ -780,7 +1320,7 @@ export class App implements AfterViewInit, OnDestroy {
     ctx.fillStyle = 'rgba(7, 7, 12, 0.22)';
     ctx.fillRect(0, 0, width, height);
 
-    if (!this.audioContextInitialized() || !this.isPlaying() || this.playlist().length === 0) {
+    if (!this.audioContextInitialized() || !this.isPlaying() || this.playQueue().length === 0) {
       this.drawIdleState(width, height);
       return;
     }
@@ -799,21 +1339,12 @@ export class App implements AfterViewInit, OnDestroy {
 
   private drawIdleState(width: number, height: number) {
     const ctx = this.canvasCtx;
+    if (!ctx) return;
+    ctx.beginPath();
+    ctx.moveTo(0, height / 2);
+    ctx.lineTo(width, height / 2);
     ctx.strokeStyle = 'rgba(0, 240, 255, 0.15)';
     ctx.lineWidth = 2;
-    ctx.beginPath();
-
-    const time = Date.now() * 0.003;
-    const centerY = height / 2;
-
-    for (let x = 0; x < width; x++) {
-      const sine = Math.sin(x * 0.005 + time) * 15 * Math.sin(x * 0.001);
-      if (x === 0) {
-        ctx.moveTo(x, centerY + sine);
-      } else {
-        ctx.lineTo(x, centerY + sine);
-      }
-    }
     ctx.stroke();
   }
 
@@ -936,16 +1467,117 @@ export class App implements AfterViewInit, OnDestroy {
     ctx.shadowBlur = 0;
   }
 
-  private triggerLucideRefresh() {
-    setTimeout(() => {
-      const luc = (window as any).lucide;
-      if (luc) {
-        luc.createIcons();
-      }
-    }, 50);
-  }
+
 
   private get canvasCtx(): CanvasRenderingContext2D {
     return this.canvasRef.nativeElement.getContext('2d')!;
+  }
+
+  // --- Queue Management ---
+
+  addToQueue(track: any) {
+    if (this.isInQueue(track)) return; // Prevent duplicates
+    this.playQueue.set([...this.playQueue(), track]);
+    this.pokeLyricsProcessor();
+  }
+
+  isInQueue(track: any): boolean {
+    return this.playQueue().some(q => q.name === track.name);
+  }
+
+  syncTrackToLibrary(track: any) {
+    const lib = this.localLibrary();
+    const match = lib.find(t => t.name === track.name);
+    if (match) {
+      match.hasAI = track.hasAI;
+      match.aiVocalsUrl = track.aiVocalsUrl;
+      match.aiInstUrl = track.aiInstUrl;
+      match.hasLyrics = track.hasLyrics;
+      this.localLibrary.set([...lib]);
+    }
+  }
+
+  removeFromQueue(index: number) {
+    const newQueue = [...this.playQueue()];
+    newQueue.splice(index, 1);
+    this.playQueue.set(newQueue);
+
+    if (this.currentTrackIndex() === index) {
+      this.pauseMedia();
+      if (newQueue.length > 0) {
+        this.selectTrack(Math.min(index, newQueue.length - 1));
+      } else {
+        this.currentTrackIndex.set(0);
+      }
+    } else if (this.currentTrackIndex() > index) {
+      this.currentTrackIndex.set(this.currentTrackIndex() - 1);
+    }
+  }
+
+  shuffleQueue() {
+    const queue = [...this.playQueue()];
+    for (let i = queue.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [queue[i], queue[j]] = [queue[j], queue[i]];
+    }
+    this.playQueue.set(queue);
+    this.currentTrackIndex.set(0);
+    this.selectTrack(0);
+  }
+
+  drop(event: CdkDragDrop<any[]>) {
+    const currentQueue = [...this.playQueue()];
+    const oldIndex = event.previousIndex;
+    const newIndex = event.currentIndex;
+
+    moveItemInArray(currentQueue, oldIndex, newIndex);
+    this.playQueue.set(currentQueue);
+
+    // Adjust currentTrackIndex if necessary
+    const currPlaying = this.currentTrackIndex();
+    if (currPlaying === oldIndex) {
+      this.currentTrackIndex.set(newIndex);
+    } else if (currPlaying > oldIndex && currPlaying <= newIndex) {
+      this.currentTrackIndex.set(currPlaying - 1);
+    } else if (currPlaying < oldIndex && currPlaying >= newIndex) {
+      this.currentTrackIndex.set(currPlaying + 1);
+    }
+  }
+
+  onSearchChange(e: Event) {
+    const input = e.target as HTMLInputElement;
+    this.searchQuery.set(input.value);
+    this.libraryDisplayLimit.set(this.displayLimit); // Reset limit on new search
+  }
+
+  loadMoreLibrary() {
+    this.libraryDisplayLimit.update(val => val + this.displayLimit);
+  }
+
+  toggleLibrary() {
+    this.isLibraryExpanded.update(v => !v);
+  }
+
+  openSettings() {
+    this.showSettings.set(true);
+  }
+
+  closeSettings() {
+    this.showSettings.set(false);
+  }
+
+  saveSettings(urlInput: string) {
+    let finalUrl = urlInput.trim();
+    // remove trailing slash if exists
+    if (finalUrl.endsWith('/')) {
+      finalUrl = finalUrl.slice(0, -1);
+    }
+    this.backendUrl.set(finalUrl);
+    
+    if (typeof window !== 'undefined' && window.localStorage) {
+      localStorage.setItem('sonix_backend_url', finalUrl);
+    }
+    
+    this.closeSettings();
   }
 }

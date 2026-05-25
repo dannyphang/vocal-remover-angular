@@ -1,28 +1,36 @@
-<div class="app-container">
-  <!-- Sidebar -->
+<div class="app-container" [class.theater-mode]="isEnlarged()">
   <aside class="sidebar">
-    <div class="brand">
-      <div class="brand-icon">
-        <i data-lucide="music-4"></i>
+    <div class="brand" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <div class="brand-icon">
+          <span class="icon-wrapper"><i class="pi pi-headphones" style="font-size: 1.25rem; color: var(--primary);"></i></span>
+        </div>
+        <div>
+          <h1>SONIX</h1>
+          <span>Vocal Extractor</span>
+        </div>
       </div>
-      <div>
-        <h1>SONIX</h1>
-        <span>Vocal Extractor</span>
-      </div>
+      <button class="btn btn-nav" (click)="openSettings()" title="Settings" style="background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 4px;">
+        <i class="pi pi-cog" style="font-size: 1.2rem; transition: color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='var(--text-muted)'"></i>
+      </button>
     </div>
 
-    <!-- Upload Area -->
     <div
       class="upload-box"
       id="upload-zone"
-      (click)="triggerFileInput()"
+      (click)="handleFolderSelect($event)"
       (dragover)="onDragOver($event)"
       (dragleave)="onDragLeave()"
       (drop)="onDrop($event)"
     >
-      <i data-lucide="upload-cloud"></i>
-      <p><span class="upload-highlight">Click to upload</span> or drag files here</p>
-      <p style="font-size: 0.75rem">Supports MP3, WAV, MP4, M4A</p>
+      <span class="icon-wrapper"><i class="pi pi-cloud-upload" style="font-size: 2rem; color: var(--primary); margin-bottom: 8px;"></i></span>
+      <p>
+        <span class="upload-highlight">{{
+          sourceDirHandle() ? sourceDirHandle()!.name : 'Select Source Media Folder'
+        }}</span>
+        or drag files
+      </p>
+      <p style="font-size: 0.75rem">Scans folder for MP3, WAV, MP4, M4A</p>
       <input
         type="file"
         #fileInput
@@ -31,12 +39,19 @@
         style="display: none"
         (change)="onFileSelected($event)"
       />
+      <input
+        type="file"
+        #safariSourceFolder
+        webkitdirectory
+        multiple
+        style="display: none"
+        (change)="onSafariSourceFolderSelected($event)"
+      />
     </div>
 
-    <!-- AI Separation Card -->
     <div class="ai-box" id="ai-panel">
       <div class="ai-header">
-        <i data-lucide="sparkles"></i>
+        <span class="icon-wrapper"><i class="pi pi-sparkles" style="color: var(--secondary);"></i></span>
         <span>AI Audio Splitter</span>
       </div>
       <div class="ai-body">
@@ -46,7 +61,55 @@
           Split vocals & instrumentals cleanly with state-of-the-art AI networks (Spleeter/Demucs).
         </p>
 
-        <!-- Selection Mode Toggle -->
+        <div style="display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px">
+          <span
+            style="
+              font-size: 0.68rem;
+              font-weight: 600;
+              color: var(--text-muted);
+              text-transform: uppercase;
+              letter-spacing: 0.5px;
+            "
+            >Output Folder (Stems):</span
+          >
+          <button
+            class="ai-input"
+            style="
+              width: 100%;
+              padding: 8px;
+              border-radius: 8px;
+              background: rgba(20, 20, 35, 0.85);
+              border: 1px solid var(--border-color);
+              color: #fff;
+              font-size: 0.78rem;
+              outline: none;
+              cursor: pointer;
+              text-align: left;
+              display: flex;
+              align-items: center;
+              gap: 8px;
+            "
+            (click)="handleOutputFolderSelect($event)"
+          >
+            <span class="icon-wrapper"><i class="pi pi-folder-open"></i></span>
+            {{
+              outputDirHandle()
+                ? outputDirHandle()!.name
+                : safariOutputFiles().length > 0
+                  ? 'Safari Output Folder Selected'
+                  : 'Select Output Folder'
+            }}
+          </button>
+          <input
+            type="file"
+            #safariOutputFolder
+            webkitdirectory
+            multiple
+            style="display: none"
+            (change)="onSafariOutputFolderSelected($event)"
+          />
+        </div>
+
         <div
           class="ai-mode-selector"
           style="display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px"
@@ -85,7 +148,6 @@
           </select>
         </div>
 
-        <!-- Token Input -->
         <input
           type="password"
           #apiTokenInput
@@ -112,15 +174,12 @@
           (click)="runAISeparation()"
         >
           @if (currentTrack()?.hasAI) {
-            <i data-lucide="check"></i>
             <span>Stems Separated!</span>
           } @else {
-            <i data-lucide="sparkles"></i>
             <span>{{ splitBtnText() }}</span>
           }
         </button>
 
-        <!-- Progress Bar -->
         <div
           class="ai-progress-container"
           id="ai-progress-bar"
@@ -136,74 +195,232 @@
       </div>
     </div>
 
-    <!-- Playlist Section -->
-    <div class="tracks-section">
-      <div class="section-title">Up Next</div>
-      <div class="track-list" id="playlist-container">
-        @if (playlist().length === 0) {
-          <div
-            class="empty-playlist-msg"
-            style="
-              padding: 20px 10px;
-              text-align: center;
-              color: var(--text-muted);
-              font-size: 0.8rem;
-              display: flex;
-              flex-direction: column;
-              align-items: center;
-              justify-content: center;
-              gap: 8px;
-            "
-          >
-            <i data-lucide="music-4" style="width: 28px; height: 28px; opacity: 0.4"></i>
-            <span style="font-weight: 500; color: #fff">Your playlist is empty</span>
-            <span style="font-size: 0.72rem; line-height: 1.3"
-              >Click or Drag & Drop audio or video files above to play!</span
-            >
-          </div>
-        } @else {
-          @for (track of playlist(); track track.id; let idx = $index) {
-            <div
-              class="track-item"
-              [class.active]="idx === currentTrackIndex()"
-              (click)="selectTrack(idx)"
-            >
-              <div class="track-cover">
-                <i [attr.data-lucide]="track.isVid ? 'video' : 'file-audio'"></i>
-              </div>
-              <div class="track-details">
-                <div class="track-name" [title]="track.name">{{ track.name }}</div>
-                <div class="track-status">
-                  @if (showProgressBar() && idx === currentTrackIndex()) {
-                    AI Splitting...
-                  } @else if (track.hasAI) {
-                    isSplitted
-                  } @else {
-                    Ready to split
-                  }
-                </div>
-              </div>
-              <div class="track-duration">{{ track.duration }}</div>
-            </div>
-          }
-        }
+    <!-- Keyboard Shortcuts Guide -->
+    <div class="hotkeys-box" style="
+      margin-top: 15px;
+      background: rgba(255, 255, 255, 0.015);
+      border: 1px solid rgba(0, 240, 255, 0.15);
+      border-radius: 18px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: all 0.3s ease;
+    ">
+      <div class="hotkeys-header" style="
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        color: #fff;
+      ">
+        <i class="pi pi-info-circle" style="color: var(--primary);"></i>
+        <span>Keyboard Shortcuts</span>
+      </div>
+      <div class="hotkeys-list" style="
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      ">
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem;">
+          <span style="color: var(--text-muted);">Play / Pause</span>
+          <kbd style="
+            background: rgba(0, 240, 255, 0.1);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            color: var(--primary);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: var(--font-mono);
+            font-weight: 600;
+          ">Space</kbd>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem;">
+          <span style="color: var(--text-muted);">Toggle Lyrics</span>
+          <kbd style="
+            background: rgba(0, 240, 255, 0.1);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            color: var(--primary);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: var(--font-mono);
+            font-weight: 600;
+          ">L</kbd>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem;">
+          <span style="color: var(--text-muted);">Orig / Accompaniment</span>
+          <kbd style="
+            background: rgba(0, 240, 255, 0.1);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            color: var(--primary);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: var(--font-mono);
+            font-weight: 600;
+          ">V</kbd>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem;">
+          <span style="color: var(--text-muted);">Mute / Unmute</span>
+          <kbd style="
+            background: rgba(0, 240, 255, 0.1);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            color: var(--primary);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: var(--font-mono);
+            font-weight: 600;
+          ">M</kbd>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem;">
+          <span style="color: var(--text-muted);">Theater Mode</span>
+          <kbd style="
+            background: rgba(0, 240, 255, 0.1);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            color: var(--primary);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: var(--font-mono);
+            font-weight: 600;
+          ">F / Esc</kbd>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem;">
+          <span style="color: var(--text-muted);">Next Track</span>
+          <kbd style="
+            background: rgba(0, 240, 255, 0.1);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            color: var(--primary);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: var(--font-mono);
+            font-weight: 600;
+          ">Shift + &gt;</kbd>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem;">
+          <span style="color: var(--text-muted);">Prev Track</span>
+          <kbd style="
+            background: rgba(0, 240, 255, 0.1);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            color: var(--primary);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: var(--font-mono);
+            font-weight: 600;
+          ">Shift + &lt;</kbd>
+        </div>
       </div>
     </div>
   </aside>
 
-  <!-- Main Workspace -->
   <main class="main-content">
-    <!-- Upper Section: Cover Deck and Primary Controls -->
     <div class="player-deck">
-      <!-- Visualizer & Album Grooves Deck -->
-      <div class="display-container" [class.enlarged]="isEnlarged()">
-        <!-- Real-time dynamic visualizer -->
-        <canvas #canvas class="visualizer-canvas" id="canvas"></canvas>
+      <!-- Song Header above Media Player Screen -->
+      <div class="player-header" style="
+        margin-bottom: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      ">
+        <h2 class="song-title-main" style="
+          font-size: 1.4rem;
+          font-weight: 700;
+          color: #fff;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          font-family: var(--font-sans);
+          letter-spacing: -0.3px;
+        ">{{ displayTitle() }}</h2>
+        <div class="song-artist-main" style="
+          font-size: 0.82rem;
+          color: var(--primary);
+          font-weight: 500;
+          font-family: var(--font-sans);
+        ">{{ displayArtist() }}</div>
+      </div>
 
-        <!-- Vinyl spinning disc -->
+      <div class="display-container" [class.enlarged]="isEnlarged()">
+        <canvas #canvas class="visualizer-canvas" id="canvas" [style.opacity]="showLyrics() ? '0.3' : '1'"></canvas>
+        
+        @if (showLyrics()) {
+          <div class="lyrics-overlay" [class.subtitle-mode]="subtitleMode()" #lyricsContainer>
+            
+            @if (lyrics().length > 0) {
+              <button 
+                class="btn subtitle-toggle" 
+                (click)="subtitleMode.update(v => !v)"
+                title="Toggle Subtitle Mode"
+              >
+                @if (subtitleMode()) {
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><line x1="9" x2="15" y1="9" y2="9"/><line x1="9" x2="15" y1="15" y2="15"/></svg>
+                  Full View
+                } @else {
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="14" x="3" y="5" rx="2" ry="2"/><path d="M7 15h4M15 15h2"/></svg>
+                  Subtitle Mode
+                }
+              </button>
+            }
+
+            @if (lyrics().length === 0) {
+              <div class="lyrics-empty">
+                @if (isTranscribing()) {
+                  <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="spin-icon" style="opacity: 0.8; margin-bottom: 16px; color: var(--secondary);"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></svg>
+                  <span style="font-size: 1.4rem; font-weight: 600; color: #fff; margin-bottom: 8px;">AI is Transcribing...</span>
+                  <span style="font-size: 0.9rem; color: rgba(255,255,255,0.6); margin-bottom: 24px; text-align: center; max-width: 80%;">
+                    The local Whisper AI is listening to the track and generating exact timestamps. This may take a few moments.
+                  </span>
+                } @else {
+                  <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity: 0.5; margin-bottom: 12px;"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></svg>
+                  <span style="margin-bottom: 20px; font-weight: 500;">AI Lyrics Engine Ready</span>
+                  
+                  @if (currentTrack()?.isCustom) {
+                    <div style="display: flex; gap: 12px; margin-top: 10px;">
+                      <button 
+                        class="btn btn-secondary" 
+                        (click)="toggleLyrics()"
+                        style="padding: 10px 20px; font-size: 0.9rem;"
+                      >
+                        Cancel
+                      </button>
+                      <button 
+                        class="btn" 
+                        (click)="generateAILyrics()" 
+                        style="
+                          display: flex; 
+                          align-items: center; 
+                          gap: 8px; 
+                          font-size: 0.9rem; 
+                          padding: 10px 20px;
+                          box-shadow: 0 5px 15px rgba(0, 240, 255, 0.2);
+                        "
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 8-9.04 9.06a2.828 2.828 0 1 0 3.98 3.98L16 12"/><circle cx="17" cy="7" r="5"/></svg>
+                        Generate AI Lyrics
+                      </button>
+                    </div>
+                  } @else {
+                    <span style="font-size: 0.8rem; color: var(--text-muted);">Please play a local file to transcribe.</span>
+                  }
+                }
+              </div>
+            } @else {
+              <div class="lyrics-scroll-content">
+                @for (lyric of lyrics(); track lyric.time; let i = $index) {
+                  <div 
+                    class="lyric-line" 
+                    [class.active]="i === currentLyricIndex()"
+                    [class.past]="i < currentLyricIndex()"
+                  >
+                    {{ lyric.text || '♪' }}
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+
         <div
           class="deck-art"
-          [class.playing]="isPlaying() && playlist().length > 0"
+          [class.playing]="isPlaying() && playQueue().length > 0"
           id="deck-vinyl"
         >
           <div class="vinyl-center">
@@ -212,7 +429,6 @@
         </div>
         <div class="deck-art-glow" id="deck-vinyl-glow"></div>
 
-        <!-- Subtle floating visualizer mode selector -->
         <div
           class="viz-floating-controls"
           style="
@@ -300,14 +516,14 @@
           </button>
         </div>
 
-        <!-- Float Video Layer (shown only for MP4s) -->
         <div class="video-container" [class.active]="currentTrack()?.isVid">
           <video #playerVideo id="player-video" playsinline></video>
-          <!-- Enlarge/Maximize Button overlay -->
           <button
             class="btn"
             id="btn-enlarge-video"
-            [title]="isEnlarged() ? 'Collapse Video/Visualizer' : 'Enlarge Video/Visualizer'"
+            [title]="
+              isEnlarged() ? 'Collapse Video/Visualizer (F / Esc)' : 'Enlarge Video/Visualizer (F)'
+            "
             style="
               position: absolute;
               top: 15px;
@@ -323,14 +539,18 @@
             "
             (click)="toggleTheaterMode()"
           >
-            <i [attr.data-lucide]="isEnlarged() ? 'minimize-2' : 'maximize-2'"></i>
+            <span class="icon-wrapper">
+              @if (isEnlarged()) {
+                <i class="pi pi-window-minimize"></i>
+              } @else {
+                <i class="pi pi-expand"></i>
+              }
+            </span>
           </button>
         </div>
       </div>
 
-      <!-- Media Player Control Deck -->
-      <div class="controls-pane">
-        <!-- Progress Bar slider (Full Width on Top) -->
+      <div class="controls-pane" [class.enlarged]="isEnlarged()">
         <div class="progress-container">
           <input
             type="range"
@@ -347,34 +567,62 @@
           </div>
         </div>
 
-        <!-- Sleek 3-Column Dashboard below progress slider -->
         <div class="controls-dashboard">
-          <div class="song-info">
-            <h2 class="song-title" id="display-title">{{ displayTitle() }}</h2>
-            <div class="song-status" id="display-status">{{ displayStatus() }}</div>
+          <!-- Left Column: Volume Control Section -->
+          <div class="volume-wrapper" style="justify-content: flex-start;">
+            <button class="btn has-tooltip" (click)="toggleMute()" data-tooltip="Mute / Unmute (M)">
+              <span class="icon-wrapper">
+                @if (isMuted() || volume() === 0) {
+                  <i class="pi pi-volume-off"></i>
+                } @else if (volume() < 0.4) {
+                  <i class="pi pi-volume-down"></i>
+                } @else {
+                  <i class="pi pi-volume-up"></i>
+                }
+              </span>
+            </button>
+            <input
+              type="range"
+              class="slider-base"
+              id="volume-slider"
+              min="0"
+              max="100"
+              [value]="volume() * 100"
+              (input)="onVolumeChange($event)"
+            />
           </div>
 
-          <!-- Complete Media Button Deck -->
+          <!-- Middle Column: Main Music Buttons -->
           <div class="media-buttons">
-            <!-- Switch to 伴唱/原唱 -->
             <button
-              class="btn btn-secondary"
+              class="btn btn-secondary has-tooltip"
               [class.active]="playbackMode() === 'karaoke'"
               (click)="togglePlaybackMode()"
-              [title]="
-                playbackMode() === 'original'
-                  ? 'Switch to Accompaniment (切换到伴唱)'
-                  : 'Switch to Original (切换到原唱)'
+              [attr.data-tooltip]="
+                playbackMode() === 'original' ? 'Accompaniment (V)' : 'Original (V)'
               "
             >
-              <i [attr.data-lucide]="playbackMode() === 'original' ? 'music' : 'mic-off'"></i>
+              <span class="icon-wrapper">
+                @if (playbackMode() === 'original') {
+                  <i class="pi pi-headphones"></i>
+                } @else {
+                  <i class="pi pi-microphone"></i>
+                }
+              </span>
             </button>
-            <!-- Prev song -->
-            <button class="btn btn-nav" (click)="skipPrev()" title="Previous Song">
-              <i data-lucide="skip-back"></i>
+            <button
+              class="btn btn-nav has-tooltip"
+              (click)="skipPrev()"
+              data-tooltip="Previous (Shift + <)"
+            >
+              <span class="icon-wrapper"><i class="pi pi-step-backward"></i></span>
             </button>
-            <!-- Play / Pause -->
-            <button class="btn btn-play-pause" (click)="togglePlay()" title="Play / Pause">
+
+            <button
+              class="btn btn-play-pause has-tooltip"
+              (click)="togglePlay()"
+              data-tooltip="Play / Pause (Space)"
+            >
               @if (isPlaying()) {
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -408,11 +656,14 @@
                 </svg>
               }
             </button>
-            <!-- Next song -->
-            <button class="btn btn-nav" (click)="skipNext()" title="Next Song">
-              <i data-lucide="skip-forward"></i>
+
+            <button
+              class="btn btn-nav has-tooltip"
+              (click)="skipNext()"
+              data-tooltip="Next (Shift + >)"
+            >
+              <span class="icon-wrapper"><i class="pi pi-step-forward"></i></span>
             </button>
-            <!-- Repeat mode toggle -->
             <button
               class="btn btn-secondary"
               [class.active]="repeatMode() !== 'none'"
@@ -444,27 +695,378 @@
             </button>
           </div>
 
-          <!-- Volume slider control -->
-          <div class="volume-wrapper">
-            <button class="btn" (click)="toggleMute()" title="Mute/Unmute">
-              <i [attr.data-lucide]="volumeIcon()"></i>
+          <!-- Right Column: Utility controls (Lyrics, Theater Mode) -->
+          <div class="right-controls" style="display: flex; align-items: center; justify-content: flex-end; gap: 12px;">
+            <button
+              class="btn has-tooltip"
+              [class.active]="showLyrics()"
+              (click)="toggleLyrics()"
+              data-tooltip="Toggle Lyrics (L)"
+              style="
+                background: transparent;
+                border: 1px solid var(--border-color);
+                width: 38px;
+                height: 38px;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: #fff;
+                transition: all 0.25s;
+              "
+              [style.borderColor]="showLyrics() ? 'var(--secondary)' : 'var(--border-color)'"
+              [style.background]="showLyrics() ? 'rgba(189, 0, 255, 0.15)' : 'transparent'"
+            >
+              <i class="pi pi-align-left" style="font-size: 1.1rem;"></i>
             </button>
-            <input
-              type="range"
-              class="slider-base"
-              id="volume-slider"
-              min="0"
-              max="100"
-              [value]="volume() * 100"
-              (input)="onVolumeChange($event)"
-            />
+
+            <button
+              class="btn has-tooltip"
+              (click)="toggleTheaterMode()"
+              [attr.data-tooltip]="isEnlarged() ? 'Collapse Video/Visualizer (F / Esc)' : 'Enlarge Video/Visualizer (F)'"
+              style="
+                background: transparent;
+                border: 1px solid var(--border-color);
+                width: 38px;
+                height: 38px;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: #fff;
+                transition: all 0.25s;
+              "
+            >
+              <i class="pi" [ngClass]="isEnlarged() ? 'pi-window-minimize' : 'pi-expand'" style="font-size: 1.1rem;"></i>
+            </button>
           </div>
         </div>
       </div>
     </div>
   </main>
+
+  <aside class="playlist-sidebar">
+    <!-- Play Queue Section (Full Height) -->
+    <div class="playlist-sidebar-section">
+      <div class="playlist-sidebar-header">
+        <span>Play Queue ({{ playQueue().length }})</span>
+        <div style="display: flex; gap: 8px;">
+          <button
+            class="btn btn-nav"
+            (click)="batchSplitAll()"
+            title="Split All Unprocessed"
+            style="
+              background: transparent;
+              border: none;
+              cursor: pointer;
+              color: var(--text-muted);
+              padding: 4px;
+              display: flex;
+              align-items: center;
+            "
+          >
+            <span class="icon-wrapper"><i class="pi pi-sparkles"></i></span>
+          </button>
+          <button
+            class="btn btn-nav"
+            (click)="shuffleQueue()"
+            title="Shuffle Queue"
+            style="
+              background: transparent;
+              border: none;
+              cursor: pointer;
+              color: var(--text-muted);
+              padding: 4px;
+              display: flex;
+              align-items: center;
+            "
+          >
+            <span class="icon-wrapper"><i class="pi pi-sort-alt"></i></span>
+          </button>
+        </div>
+      </div>
+      <div class="playlist-scrollable" cdkDropList (cdkDropListDropped)="drop($event)">
+        @if (playQueue().length === 0) {
+          <div
+            class="empty-playlist-msg"
+            style="
+              padding: 20px 10px;
+              text-align: center;
+              color: var(--text-muted);
+              font-size: 0.8rem;
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              justify-content: center;
+              gap: 8px;
+            "
+          >
+            <span class="icon-wrapper"><i class="pi pi-inbox" style="font-size: 1.5rem; color: var(--text-muted);"></i></span>
+            <span style="font-weight: 500; color: #fff">Your queue is empty</span>
+          </div>
+        } @else {
+          @for (track of playQueue(); track idx; let idx = $index) {
+            <div
+              class="track-item"
+              cdkDrag
+              [class.active]="idx === currentTrackIndex()"
+              (click)="selectTrack(idx)"
+            >
+              <div class="track-details" style="flex: 1; overflow: hidden">
+                <div
+                  class="track-name"
+                  [title]="track.name"
+                  style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis"
+                >
+                  {{ track.name }}
+                </div>
+                <div class="track-artist" style="display: flex; align-items: center; gap: 4px;">
+                  @if (track.isProcessing) {
+                    <span class="icon-wrapper"><i class="pi pi-spinner pi-spin" style="color: var(--primary);"></i></span>
+                    <span style="color: var(--primary);">{{ track.progressText }}</span>
+                  } @else if (track.hasAI) {
+                    Ready! 
+                    <span style="color: var(--primary); font-size: 0.7rem; margin-left: 4px;">
+                      @if (track.isGeneratingLyrics) {
+                        ⏳ Generating...
+                      } @else if (track.hasLyrics) {
+                        🎤 Lyrics
+                      }
+                    </span>
+                  } @else {
+                    Not ready...
+                  }
+                </div>
+              </div>
+              <div class="track-duration" style="font-size: 0.75rem; color: var(--text-muted)">
+                {{ track.duration }}
+              </div>
+              <button
+                class="btn btn-nav"
+                (click)="removeFromQueue(idx); $event.stopPropagation()"
+                title="Remove"
+                style="
+                  background: transparent;
+                  border: none;
+                  cursor: pointer;
+                  color: var(--text-muted);
+                  padding: 4px;
+                  display: flex;
+                  align-items: center;
+                "
+              >
+                <span class="icon-wrapper"><i class="pi pi-trash"></i></span>
+              </button>
+            </div>
+          }
+        }
+      </div>
+    </div>
+
+    <!-- Floating Library Panel -->
+    <div class="floating-library-panel" [class.expanded]="isLibraryExpanded()">
+      <div
+        class="playlist-sidebar-header"
+        style="
+          flex-direction: column;
+          align-items: stretch;
+          gap: 10px;
+          background: rgba(10, 10, 18, 0.95);
+          padding-bottom: 15px;
+        "
+      >
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <span>Local Library ({{ filteredLocalLibrary().length }})</span>
+          <div style="display: flex; gap: 8px">
+            @if (sourceDirHandle() || safariSourceFiles().length > 0) {
+              <button
+                class="btn btn-nav"
+                (click)="scanSourceFolder()"
+                title="Refresh Library"
+                style="
+                  background: transparent;
+                  border: none;
+                  cursor: pointer;
+                  color: var(--text-muted);
+                  padding: 4px;
+                  display: flex;
+                  align-items: center;
+                "
+              >
+                <span class="icon-wrapper"><i class="pi pi-refresh"></i></span>
+              </button>
+            }
+            <button
+              class="btn btn-nav"
+              (click)="toggleLibrary()"
+              title="Close Library"
+              style="
+                background: transparent;
+                border: none;
+                cursor: pointer;
+                color: var(--text-muted);
+                padding: 4px;
+                display: flex;
+                align-items: center;
+              "
+            >
+              <span class="icon-wrapper"><i class="pi pi-times"></i></span>
+            </button>
+          </div>
+        </div>
+        <input
+          type="text"
+          placeholder="Search songs..."
+          (input)="onSearchChange($event)"
+          style="
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            color: #fff;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            outline: none;
+            width: 100%;
+            transition: border-color 0.2s;
+          "
+          onfocus="this.style.borderColor = 'var(--accent)'"
+          onblur="this.style.borderColor = 'var(--border-color)'"
+        />
+      </div>
+      <div class="playlist-scrollable">
+        @if (displayedLocalLibrary().length === 0) {
+          <div
+            class="empty-playlist-msg"
+            style="
+              padding: 20px 10px;
+              text-align: center;
+              color: var(--text-muted);
+              font-size: 0.8rem;
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              justify-content: center;
+              gap: 8px;
+            "
+          >
+            <span class="icon-wrapper"><i class="pi pi-search" style="font-size: 1.5rem; color: var(--text-muted);"></i></span>
+            <span style="font-weight: 500; color: #fff">No songs found</span>
+          </div>
+        } @else {
+          @for (track of displayedLocalLibrary(); track track.id; let idx = $index) {
+            <div class="track-item" (click)="addToQueue(track)" [style.opacity]="isInQueue(track) ? '0.5' : '1'">
+              <div class="track-details" style="flex: 1; overflow: hidden">
+                <div
+                  class="track-name"
+                  [title]="track.name"
+                  style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis"
+                >
+                  {{ track.name }}
+                </div>
+                <div class="track-artist">
+                  {{ track.hasAI ? 'Ready!' : 'Not ready...' }} 
+                  <span style="color: var(--primary); font-size: 0.7rem; margin-left: 4px;">
+                    @if (track.isGeneratingLyrics) {
+                      ⏳ Generating...
+                    } @else if (track.hasLyrics) {
+                      🎤 Lyrics
+                    }
+                  </span>
+                </div>
+              </div>
+              <button
+                class="btn btn-nav"
+                [title]="isInQueue(track) ? 'In Queue' : 'Add to Queue'"
+                style="
+                  background: transparent;
+                  border: none;
+                  cursor: pointer;
+                  color: var(--text-muted);
+                  padding: 4px;
+                  display: flex;
+                  align-items: center;
+                "
+              >
+                @if (isInQueue(track)) {
+                  <span class="icon-wrapper"><i class="pi pi-check" style="color: var(--primary);"></i></span>
+                } @else {
+                  <span class="icon-wrapper"><i class="pi pi-plus"></i></span>
+                }
+              </button>
+            </div>
+          }
+          
+          @if (filteredLocalLibrary().length > displayedLocalLibrary().length) {
+            <button
+              class="btn"
+              (click)="loadMoreLibrary()"
+              style="
+                width: 100%;
+                margin-top: 10px;
+                justify-content: center;
+                background: rgba(255, 255, 255, 0.05);
+                color: var(--text-muted);
+              "
+            >
+              Load More...
+            </button>
+          }
+        }
+      </div>
+    </div>
+
+    <!-- Floating Action Button -->
+    <button class="btn-floating-library" (click)="toggleLibrary()" title="Open Local Library">
+      <span class="icon-wrapper"><i class="pi pi-folder-open"></i></span>
+    </button>
+  </aside>
+
+  @if (showSettings()) {
+    <div class="modal-overlay" style="
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(5px);
+      display: flex; align-items: center; justify-content: center; z-index: 1000;
+    ">
+      <div class="modal-content" style="
+        background: rgba(20, 20, 35, 0.95); border: 1px solid var(--border-color);
+        border-radius: 16px; padding: 24px; width: 400px; max-width: 90%;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      ">
+        <h2 style="margin-top: 0; margin-bottom: 16px; color: #fff; font-size: 1.4rem; display: flex; align-items: center; gap: 8px;">
+          <i class="pi pi-cog" style="color: var(--primary);"></i> Settings
+        </h2>
+        
+        <div style="margin-bottom: 20px;">
+          <label style="display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px; font-weight: 600;">
+            Backend API Server URL
+          </label>
+          <input 
+            type="text" 
+            #backendUrlInput 
+            [value]="backendUrl()"
+            placeholder="e.g. https://xxxx.ngrok-free.app"
+            style="
+              width: 100%; padding: 10px 12px; border-radius: 8px;
+              background: rgba(0, 0, 0, 0.5); border: 1px solid rgba(255, 255, 255, 0.1);
+              color: #fff; font-size: 0.9rem; outline: none; transition: border-color 0.2s;
+            "
+            (focus)="backendUrlInput.style.borderColor = 'var(--primary)'"
+            (blur)="backendUrlInput.style.borderColor = 'rgba(255, 255, 255, 0.1)'"
+          />
+          <p style="font-size: 0.75rem; color: rgba(255,255,255,0.4); margin-top: 8px; line-height: 1.4;">
+            If you are hosting this frontend on Vercel, enter the public URL of your Node.js backend (e.g. using ngrok) here to connect them. Leave as <b>http://localhost:8000</b> for local development.
+          </p>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 12px;">
+          <button class="btn btn-secondary" (click)="closeSettings()" style="padding: 8px 16px;">Cancel</button>
+          <button class="btn" (click)="saveSettings(backendUrlInput.value)" style="padding: 8px 16px; background: var(--primary); color: #000; font-weight: 600; border: none; border-radius: 8px; cursor: pointer;">Save Changes</button>
+        </div>
+      </div>
+    </div>
+  }
+
 </div>
 
-<!-- Hidden sync audio tags for AI separation -->
 <audio #aiAudioVocals id="ai-audio-vocals" preload="auto" playsinline></audio>
 <audio #aiAudioInst id="ai-audio-inst" preload="auto" playsinline></audio>

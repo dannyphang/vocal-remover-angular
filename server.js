@@ -3,10 +3,11 @@ const fs = require('fs');
 const path = require('path');
 const { exec, spawn } = require('child_process');
 const https = require('https');
+const os = require('os');
 
 const PORT = 8000;
 const DIRECTORY = __dirname;
-const STEMS_DIR = path.join(DIRECTORY, 'stems');
+const STEMS_DIR = path.join(os.tmpdir(), 'sonix_stems');
 
 // Ensure stems directory exists
 if (!fs.existsSync(STEMS_DIR)) {
@@ -442,6 +443,100 @@ const server = http.createServer((req, res) => {
         return;
     }
 
+    // POST /api/transcribe
+    if (req.url === '/api/transcribe' && req.method === 'POST') {
+        let contentType = req.headers['content-type'] || '';
+        let boundaryMatch = contentType.match(/boundary=([^;]+)/);
+        if (!boundaryMatch) {
+            res.writeHead(400, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
+            res.end(JSON.stringify({ status: 'error', message: 'Missing boundary in multipart payload' }));
+            return;
+        }
+        
+        const boundary = boundaryMatch[1];
+        let chunks = [];
+        
+        req.on('data', chunk => chunks.push(chunk));
+        req.on('end', () => {
+            const buffer = Buffer.concat(chunks);
+            const parsed = parseMultipart(buffer, boundary);
+            
+            if (!parsed.file) {
+                res.writeHead(400, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
+                res.end(JSON.stringify({ status: 'error', message: 'No file buffer uploaded' }));
+                return;
+            }
+            
+            const tmpAudio = path.join(os.tmpdir(), parsed.filename || `tmp_${Date.now()}.mp3`);
+            fs.writeFileSync(tmpAudio, parsed.file);
+            
+            console.log(`\n[SONIX API] Transcription requested: ${parsed.filename}`);
+            
+            const pythonScript = path.join(__dirname, 'transcribe.py');
+            exec(`python3 "${pythonScript}" "${tmpAudio}"`, (error, stdout, stderr) => {
+                try { fs.unlinkSync(tmpAudio); } catch(e) {}
+                
+                if (error) {
+                    console.error("[SONIX API] Transcription error:", stderr);
+                    res.writeHead(500, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
+                    res.end(JSON.stringify({ status: 'error', error: stderr || error.message }));
+                    return;
+                }
+                
+                try {
+                    const result = JSON.parse(stdout);
+                    if (result.status === 'success' && result.syncedLyrics) {
+                        const songName = path.basename(parsed.filename, path.extname(parsed.filename));
+                        const songOutputDir = path.join(STEMS_DIR, songName);
+                        if (!fs.existsSync(songOutputDir)) {
+                            fs.mkdirSync(songOutputDir, { recursive: true });
+                        }
+                        const lrcPath = path.join(songOutputDir, 'lyrics.lrc');
+                        fs.writeFileSync(lrcPath, result.syncedLyrics);
+                        console.log(`[SONIX API] Saved lyrics to ${lrcPath}`);
+                        
+                        // Also save to htdemucs folder if the user separated stems with local demucs
+                        const htdemucsDir = path.join(STEMS_DIR, 'htdemucs', songName);
+                        if (fs.existsSync(htdemucsDir)) {
+                            fs.writeFileSync(path.join(htdemucsDir, 'lyrics.lrc'), result.syncedLyrics);
+                            console.log(`[SONIX API] Also saved lyrics to ${path.join(htdemucsDir, 'lyrics.lrc')}`);
+                        }
+                    }
+                } catch(e) {
+                    console.error("[SONIX API] Failed to parse JSON or save LRC:", e);
+                }
+                
+                res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
+                res.end(stdout);
+            });
+        });
+        return;
+    }
+
+    // POST /api/cleanup
+    if (req.url === '/api/cleanup' && req.method === 'POST') {
+        let chunks = [];
+        req.on('data', chunk => chunks.push(chunk));
+        req.on('end', () => {
+            try {
+                const body = JSON.parse(Buffer.concat(chunks).toString());
+                if (body.songName) {
+                    const songOutputDir = path.join(STEMS_DIR, body.songName);
+                    if (fs.existsSync(songOutputDir)) {
+                        fs.rmSync(songOutputDir, { recursive: true, force: true });
+                        console.log(`[SONIX API] Cleaned up temporary files for: ${body.songName}`);
+                    }
+                }
+                res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
+                res.end(JSON.stringify({ status: 'success' }));
+            } catch (e) {
+                res.writeHead(400, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
+                res.end(JSON.stringify({ status: 'error', message: 'Invalid payload' }));
+            }
+        });
+        return;
+    }
+
     // Static Files serving with standard URL Decoding
     let decodedUrl = req.url;
     try {
@@ -450,14 +545,19 @@ const server = http.createServer((req, res) => {
         console.error("[SONIX SERVER] Failed to decode URL component:", e);
     }
 
-    let filePath = path.join(DIRECTORY, decodedUrl === '/' ? 'index.html' : decodedUrl);
-    if (!fs.existsSync(filePath)) {
-        filePath = path.join(DIRECTORY, 'dist/vocal-remover-angular/browser', decodedUrl === '/' ? 'index.html' : decodedUrl);
-    }
-    
-    // Fallback if index is requested or standard assets
-    if (!fs.existsSync(filePath)) {
-        filePath = path.join(DIRECTORY, 'src', decodedUrl === '/' ? 'index.html' : decodedUrl);
+    let filePath;
+    if (decodedUrl.startsWith('/stems/')) {
+        filePath = path.join(STEMS_DIR, decodedUrl.substring(7));
+    } else {
+        filePath = path.join(DIRECTORY, decodedUrl === '/' ? 'index.html' : decodedUrl);
+        if (!fs.existsSync(filePath)) {
+            filePath = path.join(DIRECTORY, 'dist/vocal-remover-angular/browser', decodedUrl === '/' ? 'index.html' : decodedUrl);
+        }
+        
+        // Fallback if index is requested or standard assets
+        if (!fs.existsSync(filePath)) {
+            filePath = path.join(DIRECTORY, 'src', decodedUrl === '/' ? 'index.html' : decodedUrl);
+        }
     }
 
     const ext = path.extname(filePath);
