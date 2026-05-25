@@ -234,7 +234,7 @@ const server = http.createServer((req, res) => {
         res.writeHead(204, {
             'Access-Control-Allow-Origin': '*',
             'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-            'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+            'Access-Control-Allow-Headers': 'Content-Type, Authorization, ngrok-skip-browser-warning',
             'Access-Control-Max-Age': '86400'
         });
         res.end();

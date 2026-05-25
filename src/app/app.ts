@@ -955,6 +955,7 @@ export class App implements AfterViewInit, OnDestroy {
 
         const response = await fetch(`${this.backendUrl()}/api/separate`, {
           method: 'POST',
+          headers: { 'ngrok-skip-browser-warning': 'true' },
           body: formData
         });
 
@@ -966,7 +967,9 @@ export class App implements AfterViewInit, OnDestroy {
           this.updateTrackProgress(track, 'Loading custom WAV stem...', updateGlobalUI, '85%');
 
           const encodedInstUrl = `${this.backendUrl()}${encodeURI(result.instrumental)}`;
-          const instBlob = await fetch(encodedInstUrl).then(r => r.blob());
+          const instBlob = await fetch(encodedInstUrl, {
+            headers: { 'ngrok-skip-browser-warning': 'true' }
+          }).then(r => r.blob());
 
           // SAVE TO LOCAL DIRECTORY IF AVAILABLE
           const saveTarget = this.outputDirHandle() || this.sourceDirHandle();
@@ -1001,7 +1004,10 @@ export class App implements AfterViewInit, OnDestroy {
           try {
             await fetch(`${this.backendUrl()}/api/cleanup`, {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers: { 
+                'Content-Type': 'application/json',
+                'ngrok-skip-browser-warning': 'true'
+              },
               body: JSON.stringify({ songName: track.name })
             });
             console.log("Cleaned up temporary stems on server.");
@@ -1107,6 +1113,7 @@ export class App implements AfterViewInit, OnDestroy {
     try {
       const response = await fetch(`${this.backendUrl()}/api/transcribe`, {
         method: 'POST',
+        headers: { 'ngrok-skip-browser-warning': 'true' },
         body: formData
       });
       
@@ -1162,7 +1169,9 @@ export class App implements AfterViewInit, OnDestroy {
     const lrcUrl = `${this.backendUrl()}/stems/${encodeURIComponent(nameWithoutExt)}/lyrics.lrc`;
     
     try {
-      const response = await fetch(lrcUrl);
+      const response = await fetch(lrcUrl, {
+        headers: { 'ngrok-skip-browser-warning': 'true' }
+      });
       if (response.ok) {
         const lrcText = await response.text();
         if (this.currentTrack() === track) {
