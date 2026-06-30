@@ -5,7 +5,7 @@ const { exec, spawn } = require('child_process');
 const https = require('https');
 const os = require('os');
 
-const PORT = 8000;
+const PORT = process.env.PORT || 8000;
 const DIRECTORY = __dirname;
 const STEMS_DIR = path.join(os.tmpdir(), 'sonix_stems');
 
@@ -526,6 +526,36 @@ const server = http.createServer((req, res) => {
                         fs.rmSync(songOutputDir, { recursive: true, force: true });
                         console.log(`[SONIX API] Cleaned up temporary files for: ${body.songName}`);
                     }
+                }
+                res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
+                res.end(JSON.stringify({ status: 'success' }));
+            } catch (e) {
+                res.writeHead(400, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
+                res.end(JSON.stringify({ status: 'error', message: 'Invalid payload' }));
+            }
+        });
+        return;
+    }
+
+    // POST /api/save-lyrics
+    if (req.url === '/api/save-lyrics' && req.method === 'POST') {
+        let chunks = [];
+        req.on('data', chunk => chunks.push(chunk));
+        req.on('end', () => {
+            try {
+                const body = JSON.parse(Buffer.concat(chunks).toString());
+                if (body.songName && typeof body.lrcText === 'string') {
+                    const songOutputDir = path.join(STEMS_DIR, body.songName);
+                    if (!fs.existsSync(songOutputDir)) {
+                        fs.mkdirSync(songOutputDir, { recursive: true });
+                    }
+                    fs.writeFileSync(path.join(songOutputDir, 'lyrics.lrc'), body.lrcText);
+                    
+                    const htdemucsDir = path.join(STEMS_DIR, 'htdemucs', body.songName);
+                    if (fs.existsSync(htdemucsDir)) {
+                        fs.writeFileSync(path.join(htdemucsDir, 'lyrics.lrc'), body.lrcText);
+                    }
+                    console.log(`[SONIX API] Saved edited lyrics for: ${body.songName}`);
                 }
                 res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
                 res.end(JSON.stringify({ status: 'success' }));

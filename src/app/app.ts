@@ -2,6 +2,8 @@ import { Component, ElementRef, ViewChild, signal, computed, effect, AfterViewIn
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DragDropModule, CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
+// @ts-ignore
+import PitchShift from 'soundbank-pitch-shift';
 
 @Component({
   selector: 'app-root',
@@ -42,7 +44,7 @@ export class App implements AfterViewInit, OnDestroy {
 
   // Settings State
   showSettings = signal(false);
-  backendUrl = signal('http://localhost:8000');
+  backendUrl = signal(window.location.port === '4200' ? 'http://localhost:8000' : '');
 
   // AI separation state signals
   selectedEngine = signal('local_demucs');
@@ -77,6 +79,12 @@ export class App implements AfterViewInit, OnDestroy {
   showLyrics = signal<boolean>(false);
   isTranscribing = signal<boolean>(false);
   subtitleMode = signal<boolean>(false);
+  
+  isEditingLyrics = signal<boolean>(false);
+  rawLrcText = signal<string>('');
+
+  // Premium Audio Features
+  pitchOffset = signal<number>(0); // -12 to +12 semitones
 
   // Derived computed state
   currentTrack = computed(() => this.playQueue().length > 0 ? this.playQueue()[this.currentTrackIndex()] : null);
@@ -148,9 +156,11 @@ export class App implements AfterViewInit, OnDestroy {
   private aiVocalsGain: GainNode | null = null;
   private aiInstGain: GainNode | null = null;
 
-  private analyser: AnalyserNode | null = null;
-  private bufferLength = 0;
-  private dataArray: any = new Uint8Array();
+  private analyser!: AnalyserNode;
+  private dataArray: any;
+  private bufferLength!: number;
+
+  private pitchShiftNode: any = null;
   private animationFrameId = 0;
 
 
@@ -165,7 +175,10 @@ export class App implements AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit() {
-    
+    // Ensure media elements preserve pitch on speed change
+    if (this.videoRef && this.videoRef.nativeElement) this.videoRef.nativeElement.preservesPitch = true;
+    if (this.vocalsRef && this.vocalsRef.nativeElement) this.vocalsRef.nativeElement.preservesPitch = true;
+    if (this.instRef && this.instRef.nativeElement) this.instRef.nativeElement.preservesPitch = true;
 
     // Bind video ended listener
     const video = this.videoRef.nativeElement;
@@ -209,76 +222,30 @@ export class App implements AfterViewInit, OnDestroy {
     // 1. Direct path
     this.directGainNode = this.audioCtx.createGain();
     this.sourceNode.connect(this.directGainNode);
-    this.directGainNode.connect(this.analyser);
 
-    // 2. Local DSP Path
-    const splitter = this.audioCtx.createChannelSplitter(2);
-    const dspMerger = this.audioCtx.createChannelMerger(2);
-
-    this.leftLowPass = this.audioCtx.createBiquadFilter();
-    this.leftLowPass.type = 'lowpass';
-    this.leftLowPass.frequency.value = 120;
-
-    this.rightLowPass = this.audioCtx.createBiquadFilter();
-    this.rightLowPass.type = 'lowpass';
-    this.rightLowPass.frequency.value = 120;
-
-    this.leftHighPass = this.audioCtx.createBiquadFilter();
-    this.leftHighPass.type = 'highpass';
-    this.leftHighPass.frequency.value = 120;
-
-    this.rightHighPass = this.audioCtx.createBiquadFilter();
-    this.rightHighPass.type = 'highpass';
-    this.rightHighPass.frequency.value = 120;
-
-    this.leftDirectGain = this.audioCtx.createGain();
-    this.leftDirectGain.gain.value = 1.0;
-    this.rightCrossGain = this.audioCtx.createGain();
-    this.rightCrossGain.gain.value = -1.0;
-
-    this.rightDirectGain = this.audioCtx.createGain();
-    this.rightDirectGain.gain.value = 1.0;
-    this.leftCrossGain = this.audioCtx.createGain();
-    this.leftCrossGain.gain.value = -1.0;
-
-    this.sourceNode.connect(splitter);
-    splitter.connect(this.leftLowPass, 0);
-    splitter.connect(this.leftHighPass, 0);
-    splitter.connect(this.rightLowPass, 1);
-    splitter.connect(this.rightHighPass, 1);
-
-    this.leftLowPass.connect(dspMerger, 0, 0);
-    this.rightLowPass.connect(dspMerger, 0, 1);
-
-    this.leftHighPass.connect(this.leftDirectGain);
-    this.leftHighPass.connect(this.leftCrossGain);
-    this.rightHighPass.connect(this.rightDirectGain);
-    this.rightHighPass.connect(this.rightCrossGain);
-
-    this.leftDirectGain.connect(dspMerger, 0, 0);
-    this.rightCrossGain.connect(dspMerger, 0, 0);
-    this.rightDirectGain.connect(dspMerger, 0, 1);
-    this.leftCrossGain.connect(dspMerger, 0, 1);
-
-    this.localDspGain = this.audioCtx.createGain();
-    dspMerger.connect(this.localDspGain);
-    this.localDspGain.connect(this.analyser);
-
-    // 3. AI Stems path
+    // 2. AI Stems path
     this.aiVocalsGain = this.audioCtx.createGain();
     this.aiInstGain = this.audioCtx.createGain();
 
     this.aiVocalsSource.connect(this.aiVocalsGain);
     this.aiInstSource.connect(this.aiInstGain);
 
-    this.aiVocalsGain.connect(this.analyser);
-    this.aiInstGain.connect(this.analyser);
+    // 3. Pitch Shifter
+    this.pitchShiftNode = PitchShift(this.audioCtx);
+    this.pitchShiftNode.transpose = 0;
 
+    this.directGainNode.connect(this.pitchShiftNode);
+    this.aiVocalsGain.connect(this.pitchShiftNode);
+    this.aiInstGain.connect(this.pitchShiftNode);
+
+    this.pitchShiftNode.connect(this.analyser);
     this.analyser.connect(this.audioCtx.destination);
 
     this.audioContextInitialized.set(true);
     this.updateDSPGains();
   }
+
+
 
   private rampTo(node: GainNode | null, value: number, duration = 0.05) {
     if (!node || !this.audioCtx) return;
@@ -506,14 +473,17 @@ export class App implements AfterViewInit, OnDestroy {
   }
 
   toggleMute() {
-    this.isMuted.update(val => !val);
-    const muted = this.isMuted();
-
-    this.videoRef.nativeElement.muted = muted;
-    this.vocalsRef.nativeElement.muted = muted;
-    this.instRef.nativeElement.muted = muted;
-
+    this.isMuted.update(v => !v);
     this.updateDSPGains();
+  }
+
+
+  updatePitch() {
+    if (this.pitchOffset() > 12) this.pitchOffset.set(12);
+    if (this.pitchOffset() < -12) this.pitchOffset.set(-12);
+    if (this.pitchShiftNode) {
+      this.pitchShiftNode.transpose = this.pitchOffset();
+    }
   }
 
   // --- Dynamic Slider Controls ---
@@ -630,7 +600,7 @@ export class App implements AfterViewInit, OnDestroy {
         for await (const entry of this.sourceDirHandle().values()) {
           if (entry.kind === 'file') {
             const name = entry.name.toLowerCase();
-            if (name.endsWith('.mp3') || name.endsWith('.wav') || name.endsWith('.m4a') || name.endsWith('.mp4')) {
+            if (!entry.name.startsWith('.') && (name.endsWith('.mp3') || name.endsWith('.wav') || name.endsWith('.m4a') || name.endsWith('.mp4'))) {
               const file = await entry.getFile();
 
               const baseName = file.name.replace(/\.[^/.]+$/, "");
@@ -667,7 +637,7 @@ export class App implements AfterViewInit, OnDestroy {
         const files = this.safariSourceFiles();
         for (const file of files) {
           const name = file.name.toLowerCase();
-          if (name.endsWith('.mp3') || name.endsWith('.wav') || name.endsWith('.m4a') || name.endsWith('.mp4')) {
+          if (!file.name.startsWith('.') && (name.endsWith('.mp3') || name.endsWith('.wav') || name.endsWith('.m4a') || name.endsWith('.mp4'))) {
             const baseName = file.name.replace(/\.[^/.]+$/, "");
             let stems: { vocals: File | null, inst: File, hasLyrics?: boolean } | null = null;
 
@@ -971,30 +941,46 @@ export class App implements AfterViewInit, OnDestroy {
             headers: { 'ngrok-skip-browser-warning': 'true' }
           }).then(r => r.blob());
 
+          const encodedVocalsUrl = `${this.backendUrl()}${encodeURI(result.vocals)}`;
+          const vocalsBlob = await fetch(encodedVocalsUrl, {
+            headers: { 'ngrok-skip-browser-warning': 'true' }
+          }).then(r => r.blob());
+
           // SAVE TO LOCAL DIRECTORY IF AVAILABLE
           const saveTarget = this.outputDirHandle() || this.sourceDirHandle();
           if (saveTarget) {
             try {
-              this.updateTrackProgress(track, 'Saving stem to local folder...', updateGlobalUI);
+              this.updateTrackProgress(track, 'Saving stems to local folder...', updateGlobalUI);
               const songFolder = await saveTarget.getDirectoryHandle(track.name, { create: true });
 
               const instHandle = await songFolder.getFileHandle('accompaniment.wav', { create: true });
               const instWritable = await instHandle.createWritable();
               await instWritable.write(instBlob);
               await instWritable.close();
-              console.log("Stem saved successfully to local directory!");
+
+              const vocalsHandle = await songFolder.getFileHandle('vocals.wav', { create: true });
+              const vocalsWritable = await vocalsHandle.createWritable();
+              await vocalsWritable.write(vocalsBlob);
+              await vocalsWritable.close();
+
+              console.log("Stems saved successfully to local directory!");
             } catch (e) {
               console.error("Failed to save to local directory:", e);
             }
           } else if (!(window as any).showDirectoryPicker) {
             // Safari Fallback: Trigger browser downloads
-            this.updateTrackProgress(track, 'Downloading stem to browser...', updateGlobalUI);
+            this.updateTrackProgress(track, 'Downloading stems to browser...', updateGlobalUI);
             try {
               const iLink = document.createElement('a');
               iLink.href = URL.createObjectURL(instBlob);
               iLink.download = `${track.name}_accompaniment.wav`;
               iLink.click();
-              console.log("Stem downloaded via browser fallback.");
+
+              const vLink = document.createElement('a');
+              vLink.href = URL.createObjectURL(vocalsBlob);
+              vLink.download = `${track.name}_vocals.wav`;
+              vLink.click();
+              console.log("Stems downloaded via browser fallback.");
             } catch (e) {
               console.error("Failed to trigger browser download fallback:", e);
             }
@@ -1015,7 +1001,7 @@ export class App implements AfterViewInit, OnDestroy {
             console.error("Failed to clean up temp stems:", e);
           }
 
-          track.aiVocalsUrl = '';
+          track.aiVocalsUrl = URL.createObjectURL(vocalsBlob);
           track.aiInstUrl = URL.createObjectURL(instBlob);
           track.hasAI = true;
           track.isProcessing = false;
@@ -1058,6 +1044,61 @@ export class App implements AfterViewInit, OnDestroy {
 
   toggleLyrics() {
     this.showLyrics.update(v => !v);
+    if (!this.showLyrics()) {
+      this.isEditingLyrics.set(false);
+    }
+  }
+
+  toggleEditLyrics() {
+    if (this.isEditingLyrics()) {
+      this.isEditingLyrics.set(false);
+    } else {
+      // Convert current lyrics to LRC format text
+      const lrc = this.lyrics().map(l => {
+        const m = Math.floor(l.time / 60).toString().padStart(2, '0');
+        const s = (l.time % 60).toFixed(2).padStart(5, '0');
+        return `[${m}:${s}] ${l.text}`;
+      }).join('\n');
+      this.rawLrcText.set(lrc);
+      this.isEditingLyrics.set(true);
+    }
+  }
+
+  async saveEditedLyrics(newText: string) {
+    const track = this.currentTrack();
+    if (!track) return;
+    
+    // Parse instantly for UI
+    this.parseLRC(newText);
+    this.isEditingLyrics.set(false);
+    
+    // Attempt to save to local hard drive via File System API
+    const saveTarget = this.outputDirHandle() || this.sourceDirHandle();
+    if (saveTarget) {
+      try {
+        const songFolder = await saveTarget.getDirectoryHandle(track.name, { create: true });
+        const lrcHandle = await songFolder.getFileHandle('lyrics.lrc', { create: true });
+        const lrcWritable = await lrcHandle.createWritable();
+        await lrcWritable.write(newText);
+        await lrcWritable.close();
+      } catch (e) {
+        console.error("Failed to save edited lyrics locally:", e);
+      }
+    }
+    
+    // Sync to backend temporary storage so it persists on reload
+    try {
+      await fetch(`${this.backendUrl()}/api/save-lyrics`, {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+          'ngrok-skip-browser-warning': 'true'
+        },
+        body: JSON.stringify({ songName: track.name, lrcText: newText })
+      });
+    } catch (e) {
+      console.error("Failed to sync edited lyrics to server:", e);
+    }
   }
 
   pokeLyricsProcessor() {
@@ -1589,4 +1630,6 @@ export class App implements AfterViewInit, OnDestroy {
     
     this.closeSettings();
   }
+
+
 }

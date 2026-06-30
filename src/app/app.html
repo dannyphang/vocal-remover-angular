@@ -345,19 +345,33 @@
           <div class="lyrics-overlay" [class.subtitle-mode]="subtitleMode()" #lyricsContainer>
             
             @if (lyrics().length > 0) {
-              <button 
-                class="btn subtitle-toggle" 
-                (click)="subtitleMode.update(v => !v)"
-                title="Toggle Subtitle Mode"
-              >
-                @if (subtitleMode()) {
-                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><line x1="9" x2="15" y1="9" y2="9"/><line x1="9" x2="15" y1="15" y2="15"/></svg>
-                  Full View
-                } @else {
-                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="14" x="3" y="5" rx="2" ry="2"/><path d="M7 15h4M15 15h2"/></svg>
-                  Subtitle Mode
+              <div style="position: absolute; top: 20px; right: 20px; display: flex; gap: 10px; z-index: 20; pointer-events: auto;">
+                <button 
+                  class="btn subtitle-toggle" 
+                  (click)="subtitleMode.update(v => !v)"
+                  title="Toggle Subtitle Mode"
+                  style="position: static; margin: 0;"
+                >
+                  @if (subtitleMode()) {
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><line x1="9" x2="15" y1="9" y2="9"/><line x1="9" x2="15" y1="15" y2="15"/></svg>
+                    Full View
+                  } @else {
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="14" x="3" y="5" rx="2" ry="2"/><path d="M7 15h4M15 15h2"/></svg>
+                    Subtitle Mode
+                  }
+                </button>
+
+                @if (!isEditingLyrics()) {
+                  <button 
+                    class="btn subtitle-toggle" 
+                    (click)="toggleEditLyrics()"
+                    title="Edit Lyrics"
+                    style="position: static; margin: 0; padding: 6px 12px; border-radius: 8px;"
+                  >
+                    <i class="pi pi-pencil" style="font-size: 0.9rem;"></i> Edit
+                  </button>
                 }
-              </button>
+              </div>
             }
 
             @if (lyrics().length === 0) {
@@ -401,6 +415,24 @@
                     <span style="font-size: 0.8rem; color: var(--text-muted);">Please play a local file to transcribe.</span>
                   }
                 }
+              </div>
+            } @else if (isEditingLyrics()) {
+              <div class="lyrics-editor" style="display: flex; flex-direction: column; width: 100%; height: 100%; padding: 40px 20px 20px 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                  <div style="display: flex; flex-direction: column;">
+                    <span style="font-weight: 600; font-size: 1.1rem;">LRC Editor</span>
+                    <span style="font-size: 0.75rem; color: var(--text-muted);">Format: [MM:SS.xx] Lyrics text</span>
+                  </div>
+                  <div style="display: flex; gap: 8px;">
+                    <button class="btn" (click)="toggleEditLyrics()" style="padding: 8px 20px; font-size: 0.85rem; border-radius: 8px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: #fff;">Cancel</button>
+                    <button class="btn" (click)="saveEditedLyrics(lrcInput.value)" style="padding: 8px 20px; font-size: 0.85rem; background: var(--primary); color: #000; border: none; font-weight: 600; border-radius: 8px;">Save</button>
+                  </div>
+                </div>
+                <textarea #lrcInput [value]="rawLrcText()" style="
+                  flex-grow: 1; width: 100%; background: rgba(0, 0, 0, 0.5); border: 1px solid rgba(255, 255, 255, 0.1);
+                  border-radius: 8px; padding: 12px; color: #fff; font-family: monospace; font-size: 0.95rem;
+                  outline: none; resize: none; line-height: 1.6; transition: border-color 0.2s;
+                " (focus)="lrcInput.style.borderColor = 'var(--primary)'" (blur)="lrcInput.style.borderColor = 'rgba(255,255,255,0.1)'"></textarea>
               </div>
             } @else {
               <div class="lyrics-scroll-content">
@@ -569,7 +601,7 @@
 
         <div class="controls-dashboard">
           <!-- Left Column: Volume Control Section -->
-          <div class="volume-wrapper" style="justify-content: flex-start;">
+          <div class="volume-wrapper" style="justify-content: flex-start; display: flex; align-items: center; gap: 12px;">
             <button class="btn has-tooltip" (click)="toggleMute()" data-tooltip="Mute / Unmute (M)">
               <span class="icon-wrapper">
                 @if (isMuted() || volume() === 0) {
@@ -589,7 +621,21 @@
               max="100"
               [value]="volume() * 100"
               (input)="onVolumeChange($event)"
+              style="width: 100%; min-width: 100px;"
             />
+            
+            <!-- Pitch Control -->
+            <div class="pitch-control" style="margin-left: 8px; display: flex; align-items: center; gap: 4px;" title="Adjust Key (Pitch)">
+              <button class="btn" style="padding: 4px; width: 24px; height: 24px; min-width: 24px; border-radius: 4px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);" (click)="pitchOffset.set(pitchOffset() - 1); updatePitch();">
+                <i class="pi pi-minus" style="font-size: 0.7rem;"></i>
+              </button>
+              <span style="font-size: 0.8rem; font-family: monospace; width: 24px; text-align: center; color: var(--text-muted);">
+                {{ pitchOffset() > 0 ? '+' : '' }}{{ pitchOffset() }}
+              </span>
+              <button class="btn" style="padding: 4px; width: 24px; height: 24px; min-width: 24px; border-radius: 4px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);" (click)="pitchOffset.set(pitchOffset() + 1); updatePitch();">
+                <i class="pi pi-plus" style="font-size: 0.7rem;"></i>
+              </button>
+            </div>
           </div>
 
           <!-- Middle Column: Main Music Buttons -->
@@ -697,6 +743,8 @@
 
           <!-- Right Column: Utility controls (Lyrics, Theater Mode) -->
           <div class="right-controls" style="display: flex; align-items: center; justify-content: flex-end; gap: 12px;">
+            
+
             <button
               class="btn has-tooltip"
               [class.active]="showLyrics()"
@@ -1059,8 +1107,8 @@
         </div>
 
         <div style="display: flex; justify-content: flex-end; gap: 12px;">
-          <button class="btn btn-secondary" (click)="closeSettings()" style="padding: 8px 16px;">Cancel</button>
-          <button class="btn" (click)="saveSettings(backendUrlInput.value)" style="padding: 8px 16px; background: var(--primary); color: #000; font-weight: 600; border: none; border-radius: 8px; cursor: pointer;">Save Changes</button>
+          <button class="btn" (click)="closeSettings()" style="padding: 10px 24px; border-radius: 8px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: #fff;">Cancel</button>
+          <button class="btn" (click)="saveSettings(backendUrlInput.value)" style="padding: 10px 24px; background: var(--primary); color: #000; font-weight: 600; border: none; border-radius: 8px; cursor: pointer;">Save Changes</button>
         </div>
       </div>
     </div>
