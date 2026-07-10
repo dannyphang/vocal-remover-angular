@@ -1,0 +1,11 @@
+{
+  "/Users/dannyphang/Documents/GitHub/vocal-remover-angular/SonixMac/Sources/SonixMac/Audio/AudioManager.swift" : {
+    "abi-baseline-json" : "/Users/dannyphang/Documents/GitHub/vocal-remover-angular/SonixMac/.build/out/Intermediates.noindex/SonixMac.build/Release/SonixMac-p.build/Objects-normal/arm64/SonixMac.abi.json",
+    "const-values" : "/Users/dannyphang/Documents/GitHub/vocal-remover-angular/SonixMac/.build/out/Intermediates.noindex/SonixMac.build/Release/SonixMac-p.build/Objects-normal/arm64/SonixMac-primary.swiftconstvalues",
+    "dependencies" : "/Users/dannyphang/Documents/GitHub/vocal-remover-angular/SonixMac/.build/out/Intermediates.noindex/SonixMac.build/Release/SonixMac-p.build/Objects-normal/arm64/SonixMac-primary.d",
+    "diagnostics" : "/Users/dannyphang/Documents/GitHub/vocal-remover-angular/SonixMac/.build/out/Intermediates.noindex/SonixMac.build/Release/SonixMac-p.build/Objects-normal/arm64/SonixMac-primary.dia",
+    "swiftdoc" : "/Users/dannyphang/Documents/GitHub/vocal-remover-angular/SonixMac/.build/out/Intermediates.noindex/SonixMac.build/Release/SonixMac-p.build/Objects-normal/arm64/SonixMac.swiftdoc",
+    "swiftmodule" : "/Users/dannyphang/Documents/GitHub/vocal-remover-angular/SonixMac/.build/out/Intermediates.noindex/SonixMac.build/Release/SonixMac-p.build/Objects-normal/arm64/SonixMac.swiftmodule",
+    "swiftsourceinfo" : "/Users/dannyphang/Documents/GitHub/vocal-remover-angular/SonixMac/.build/out/Intermediates.noindex/SonixMac.build/Release/SonixMac-p.build/Objects-normal/arm64/SonixMac.swiftsourceinfo"
+  }
+}

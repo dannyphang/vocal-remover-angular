@@ -1,0 +1,12 @@
+{
+  "/Users/dannyphang/Documents/GitHub/vocal-remover-angular/SonixMac/Sources/SonixMac/Audio/AudioManager.swift" : {
+    "abi-baseline-json" : "/Users/dannyphang/Documents/GitHub/vocal-remover-angular/SonixMac/.build/out/Intermediates.noindex/SonixMac.build/Release/SonixMac--2903CCB009FE86D6-testable-t.build/Objects-normal/x86_64/SonixMac.abi.json",
+    "const-values" : "/Users/dannyphang/Documents/GitHub/vocal-remover-angular/SonixMac/.build/out/Intermediates.noindex/SonixMac.build/Release/SonixMac--2903CCB009FE86D6-testable-t.build/Objects-normal/x86_64/SonixMac--2903CCB009FE86D6-testable-primary.swiftconstvalues",
+    "dependencies" : "/Users/dannyphang/Documents/GitHub/vocal-remover-angular/SonixMac/.build/out/Intermediates.noindex/SonixMac.build/Release/SonixMac--2903CCB009FE86D6-testable-t.build/Objects-normal/x86_64/SonixMac--2903CCB009FE86D6-testable-primary.d",
+    "diagnostics" : "/Users/dannyphang/Documents/GitHub/vocal-remover-angular/SonixMac/.build/out/Intermediates.noindex/SonixMac.build/Release/SonixMac--2903CCB009FE86D6-testable-t.build/Objects-normal/x86_64/SonixMac--2903CCB009FE86D6-testable-primary.dia",
+    "objc-header" : "/Users/dannyphang/Documents/GitHub/vocal-remover-angular/SonixMac/.build/out/Intermediates.noindex/SonixMac.build/Release/SonixMac--2903CCB009FE86D6-testable-t.build/Objects-normal/x86_64/SonixMac-Swift.h",
+    "swiftdoc" : "/Users/dannyphang/Documents/GitHub/vocal-remover-angular/SonixMac/.build/out/Intermediates.noindex/SonixMac.build/Release/SonixMac--2903CCB009FE86D6-testable-t.build/Objects-normal/x86_64/SonixMac.swiftdoc",
+    "swiftmodule" : "/Users/dannyphang/Documents/GitHub/vocal-remover-angular/SonixMac/.build/out/Intermediates.noindex/SonixMac.build/Release/SonixMac--2903CCB009FE86D6-testable-t.build/Objects-normal/x86_64/SonixMac.swiftmodule",
+    "swiftsourceinfo" : "/Users/dannyphang/Documents/GitHub/vocal-remover-angular/SonixMac/.build/out/Intermediates.noindex/SonixMac.build/Release/SonixMac--2903CCB009FE86D6-testable-t.build/Objects-normal/x86_64/SonixMac.swiftsourceinfo"
+  }
+}

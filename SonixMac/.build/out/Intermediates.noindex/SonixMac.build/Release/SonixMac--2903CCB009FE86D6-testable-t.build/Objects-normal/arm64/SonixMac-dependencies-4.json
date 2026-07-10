@@ -1,0 +1,777 @@
+[
+  {
+    "isFramework" : true,
+    "moduleName" : "AVFAudio",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/AVFAudio-1IH2ZB64QYX1N.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "AVFoundation",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/AVFoundation-I6BOJ405RV1J.swiftmodule"
+  },
+  {
+    "isFramework" : true,
+    "moduleName" : "AVKit",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/AVKit-2UF6G55GNIIXX.swiftmodule"
+  },
+  {
+    "isFramework" : true,
+    "moduleName" : "Accessibility",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/Accessibility-CBN8YS2KEVYZ.swiftmodule"
+  },
+  {
+    "isFramework" : true,
+    "moduleName" : "AppKit",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/AppKit-WZJIFNXO1VT8.swiftmodule"
+  },
+  {
+    "isFramework" : true,
+    "moduleName" : "AudioToolbox",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/AudioToolbox-2YO5OR35TULYX.swiftmodule"
+  },
+  {
+    "isFramework" : true,
+    "moduleName" : "ColorSync",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/ColorSync-167YPWJ5XHOTH.swiftmodule"
+  },
+  {
+    "isFramework" : true,
+    "moduleName" : "Combine",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/Combine-VYJGAFZ2WVM2.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "CoreAudio",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/CoreAudio-274A6JH90FNC0.swiftmodule"
+  },
+  {
+    "isFramework" : true,
+    "moduleName" : "CoreData",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/CoreData-19KIA9638G8R6.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "CoreFoundation",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/CoreFoundation-3QF4X4ZXV2PN0.swiftmodule"
+  },
+  {
+    "isFramework" : true,
+    "moduleName" : "CoreGraphics",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/CoreGraphics-ML4TDCYA254E.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "CoreImage",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/CoreImage-20YZKL2LROFTJ.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "CoreMIDI",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/CoreMIDI-1PEHO9DPI2647.swiftmodule"
+  },
+  {
+    "isFramework" : true,
+    "moduleName" : "CoreMedia",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/CoreMedia-ZU5DYDDZBWHB.swiftmodule"
+  },
+  {
+    "isFramework" : true,
+    "moduleName" : "CoreText",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/CoreText-2QQFOM1QRXW5Q.swiftmodule"
+  },
+  {
+    "isFramework" : true,
+    "moduleName" : "CoreTransferable",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/CoreTransferable-2XTD9CYOE1Y8.swiftmodule"
+  },
+  {
+    "isFramework" : true,
+    "moduleName" : "CoreVideo",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/CoreVideo-OAV47HYLFXU5.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "Darwin",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/Darwin-QGDEXM3BVRZU.swiftmodule"
+  },
+  {
+    "isFramework" : true,
+    "moduleName" : "DataDetection",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/DataDetection-1O9AXR5RMQGBU.swiftmodule"
+  },
+  {
+    "isFramework" : true,
+    "moduleName" : "DeveloperToolsSupport",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/DeveloperToolsSupport-15O0J719UIAN5.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "Dispatch",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/Dispatch-2M3BPYP38UWT7.swiftmodule"
+  },
+  {
+    "isFramework" : true,
+    "moduleName" : "Foundation",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/Foundation-2VJQT7E6VAFXC.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "IOKit",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/IOKit-35DW72NWQ1XUP.swiftmodule"
+  },
+  {
+    "isFramework" : true,
+    "moduleName" : "ImageIO",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/ImageIO-2UNEN65S3BFMW.swiftmodule"
+  },
+  {
+    "isFramework" : true,
+    "moduleName" : "MediaToolbox",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/MediaToolbox-30E89QKKG249M.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "Metal",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/Metal-25HNAURWZMIU3.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "OSLog",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/OSLog-2KKH1K1QEH2O3.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "ObjectiveC",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/ObjectiveC-3TS1RADKMGBKU.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "Observation",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/Observation-2NH652ZW8O0IL.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "QuartzCore",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/QuartzCore-1YF8AJOW424BV.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "Spatial",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/Spatial-3OWE6XQ7K2YMF.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "Swift",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/Swift-DH2C57KDWJJO.swiftmodule"
+  },
+  {
+    "isFramework" : true,
+    "moduleName" : "SwiftUI",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/SwiftUI-I1U0D36JSF7J.swiftmodule"
+  },
+  {
+    "isFramework" : true,
+    "moduleName" : "SwiftUICore",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/SwiftUICore-38FXHYDHLQU00.swiftmodule"
+  },
+  {
+    "isFramework" : true,
+    "moduleName" : "Symbols",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/Symbols-N7D4AFAEQGE3.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "Synchronization",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/Synchronization-2IGYXG8E7OEAZ.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "System",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/System-21E31EGLBGH7E.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "UniformTypeIdentifiers",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/UniformTypeIdentifiers-2GV2D2WSBWHVN.swiftmodule"
+  },
+  {
+    "isFramework" : true,
+    "moduleName" : "VideoToolbox",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/VideoToolbox-13ILZ81QUHMUA.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "XPC",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/XPC-25RCEYYO3MFTE.swiftmodule"
+  },
+  {
+    "isFramework" : true,
+    "moduleName" : "_AVKit_SwiftUI",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/_AVKit_SwiftUI-3LDAE3TAWM5M2.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "_Builtin_float",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_float-1D13B8UDYOE4Z.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "_Concurrency",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/_Concurrency-2N9WOC9V4UZO8.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "_DarwinFoundation1",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/_DarwinFoundation1-2S0QC542AE0ZY.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "_DarwinFoundation2",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/_DarwinFoundation2-1FABL2F0HS45.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "_DarwinFoundation3",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/_DarwinFoundation3-AW7YJCR4OC8R.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "_StringProcessing",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/_StringProcessing-2RIVGAKMTNVI9.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "os",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/os-192N1VN4WPHQ2.swiftmodule"
+  },
+  {
+    "isFramework" : false,
+    "moduleName" : "simd",
+    "modulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/simd-249GLNL5828OW.swiftmodule"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/System\/Library\/Frameworks\/AVFAudio.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/AVFAudio-CFLRLFR2ZWZRHSM0MNI3ATPHE.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "AVFAudio"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/System\/Library\/Frameworks\/AVFoundation.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/AVFoundation-CBZ32XSM2TTEEY6YOTDOT601U.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "AVFoundation"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/System\/Library\/Frameworks\/AVKit.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/AVKit-43F875JDCAZJZ6BIJ4PXWEFV6.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "AVKit"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/System\/Library\/Frameworks\/Accessibility.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/Accessibility-4QMKWS8N7IFI0YCIVI44ASOFP.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "Accessibility"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/System\/Library\/Frameworks\/AppKit.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/AppKit-1E6RC2Q0G1SKK13Z8MUGL05DZ.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "AppKit"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/System\/Library\/Frameworks\/ApplicationServices.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/ApplicationServices-2VUHJXWICWYVXEVKRYZ09Q5SN.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "ApplicationServices"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/System\/Library\/Frameworks\/AudioToolbox.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/AudioToolbox-54NE4YQCW79GC2PFU9AITH1HB.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "AudioToolbox"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/System\/Library\/Frameworks\/CFNetwork.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/CFNetwork-5OLQW0B3H2DAHWLIL4YW14Z7C.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "CFNetwork"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/usr\/include\/cups.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/CUPS-7YLH56HMQ7F2L9TG20OOGFZVS.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "CUPS"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/System\/Library\/Frameworks\/Carbon.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/Carbon-IXXQQ6YUXYYJ14QIJBU94HP1.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "Carbon"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/System\/Library\/Frameworks\/Cocoa.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/Cocoa-BBEXUQUEIL4902XBUMZ3FPO2B.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "Cocoa"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/System\/Library\/Frameworks\/ColorSync.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/ColorSync-99OJ42EKGR0C1HQGVV3Q4CHAH.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "ColorSync"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/System\/Library\/Frameworks\/CoreAudio.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/CoreAudio-3WP3TEP3EUL0383THCV2GWFJM.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "CoreAudio"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/System\/Library\/Frameworks\/CoreAudioTypes.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/CoreAudioTypes-APTUYDJRLAJ85N9VN8PMSP348.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "CoreAudioTypes"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/System\/Library\/Frameworks\/CoreData.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/CoreData-8J72QXBV1NHTWVTPSPH3JKSBZ.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "CoreData"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/System\/Library\/Frameworks\/CoreFoundation.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/CoreFoundation-EQ6K09L0FV3V06FAZLTL9E2TR.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "CoreFoundation"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/System\/Library\/Frameworks\/CoreGraphics.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/CoreGraphics-1K0XNFJCOWQYS6R4IM1ENBLFH.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "CoreGraphics"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/System\/Library\/Frameworks\/CoreImage.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/CoreImage-B6VJ3PWPGBHHBYVAX83A0SNJ5.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "CoreImage"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/System\/Library\/Frameworks\/CoreMIDI.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/CoreMIDI-77R7SFHAISS7JDESBDK9UD6J7.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "CoreMIDI"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/System\/Library\/Frameworks\/CoreMedia.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/CoreMedia-8P745W7PV6XT10AGGF3AKVHQ8.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "CoreMedia"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/System\/Library\/Frameworks\/CoreServices.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/CoreServices-3KEXW1Z4UOSIAVLHEDHAVXAUF.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "CoreServices"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/System\/Library\/Frameworks\/CoreText.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/CoreText-AA06QMR4FS5VDA24EE6T7S2AG.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "CoreText"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/System\/Library\/Frameworks\/CoreTransferable.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/CoreTransferable-EF9FJFKX8NJMCEHM7MC16AH27.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "CoreTransferable"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/System\/Library\/Frameworks\/CoreVideo.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/CoreVideo-J8Q0S4RMZQ08CYDP0U84I9B9.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "CoreVideo"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/usr\/include\/Darwin.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/Darwin-98FPHZKUDXLE8YZUUKRYSRHA5.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "Darwin"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/System\/Library\/Frameworks\/DataDetection.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/DataDetection-DTPE2QCHA1QJSOHOERJ4ZNPCX.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "DataDetection"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/System\/Library\/Frameworks\/DeveloperToolsSupport.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/DeveloperToolsSupport-ARCBJSYEO1GG8BNHESXFA4M5U.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "DeveloperToolsSupport"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/System\/Library\/Frameworks\/DiskArbitration.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/DiskArbitration-5LR78VTWPS2YRLDBAILFY4A7M.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "DiskArbitration"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/usr\/include\/dispatch.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/Dispatch-FWFCO6E5DOW4YTHB3KZL650Z.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "Dispatch"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/System\/Library\/Frameworks\/Foundation.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/Foundation-4WQMK9NZX1UH5JMZ9O5JM2XQ3.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "Foundation"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/System\/Library\/Frameworks\/IOKit.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/IOKit-3M03YA805XVJBI3EJSDL7EFGV.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "IOKit"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/System\/Library\/Frameworks\/IOSurface.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/IOSurface-9PCIZKBSLUJ9CZFWOVFIQ7JI5.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "IOSurface"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/System\/Library\/Frameworks\/ImageIO.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/ImageIO-5YD4HYUEU1KP05C6YXVJCUNJT.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "ImageIO"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/usr\/include\/DarwinBasic.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/MachO-9YAGS45009NKTN8BVX22JXD2C.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "MachO"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/System\/Library\/Frameworks\/MediaToolbox.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/MediaToolbox-63MDJESCKYGS4X7P4F9U92YNU.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "MediaToolbox"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/System\/Library\/Frameworks\/Metal.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/Metal-7NWG4T5A5X71UGZIPCABGYWCF.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "Metal"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/System\/Library\/Frameworks\/OSLog.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/OSLog-81WOBR1V4A84YPIZTJT5SZ344.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "OSLog"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/usr\/include\/ObjectiveC.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/ObjectiveC-D4MDR975IYX7DEFRNIEDBQ6L1.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "ObjectiveC"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/System\/Library\/Frameworks\/OpenGL.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/OpenGL-5K5OAJWWZBK6B7P4F6M0A28SD.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "OpenGL"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/System\/Library\/Frameworks\/QuartzCore.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/QuartzCore-72709Q2VAZ00HSV11N28RZ8X4.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "QuartzCore"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/System\/Library\/Frameworks\/Security.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/Security-3FKCJB4BG1QO1K6ZP5P0YHNU1.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "Security"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/usr\/include\/Spatial\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/Spatial-4VVK3E6M94IW9EPXR9XAJPHZE.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "Spatial"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/usr\/lib\/swift\/shims\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/SwiftShims-9D1E0C6MCUMEL5JO6JDU51JT4.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "SwiftShims"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/System\/Library\/Frameworks\/SwiftUI.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/SwiftUI-7AJ5QE7KD7WIBT8RO7NB3Z0RA.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "SwiftUI"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/System\/Library\/Frameworks\/SwiftUICore.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/SwiftUICore-3MQXYFSZPTVDWKD8136F1DB98.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "SwiftUICore"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/System\/Library\/Frameworks\/Symbols.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/Symbols-6B7U3VBYDE5XQI070L60VT64.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "Symbols"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/System\/Library\/Frameworks\/UniformTypeIdentifiers.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/UniformTypeIdentifiers-D1DBN73PKJ00PMSWIV1O821LI.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "UniformTypeIdentifiers"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/System\/Library\/Frameworks\/VideoToolbox.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/VideoToolbox-D1K0OVU3JVKV1B8R1OQTWXUOL.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "VideoToolbox"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/usr\/include\/xpc.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/XPC-EU3JF6YHOZ1QKKV4QZ87PC6EG.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "XPC"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/usr\/include\/DarwinFoundation1.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/_AvailabilityInternal-BI76MPWF8XNEULP3LPWWN54NC.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "_AvailabilityInternal"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/usr\/lib\/clang\/21\/include\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_float-5BU4WFGJBQY8HULCZX1Y5VQ7M.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "_Builtin_float"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/usr\/lib\/clang\/21\/include\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_intrinsics-A6KT69RB3J2Q0HDTNRMKB2VE7.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "_Builtin_intrinsics"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/usr\/lib\/clang\/21\/include\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_inttypes-D5M4ODMBXWLRB14A48NMWWHV6.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "_Builtin_inttypes"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/usr\/lib\/clang\/21\/include\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_limits-TC4B45F7T11CX14CDC8HWEY0.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "_Builtin_limits"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/usr\/lib\/clang\/21\/include\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_stdarg-DOZBJM1B37HE58XFA3WRV649F.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "_Builtin_stdarg"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/usr\/lib\/clang\/21\/include\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_stdatomic-14DAXGEP7R052LEUDK7JPOIQ0.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "_Builtin_stdatomic"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/usr\/lib\/clang\/21\/include\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_stdbool-30VZB914W5RN9LSIDEIOEQDEU.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "_Builtin_stdbool"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/usr\/lib\/clang\/21\/include\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_stddef-1JCQRKTZ498P85S82DHZZSMWH.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "_Builtin_stddef"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/usr\/lib\/clang\/21\/include\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_stdint-72JFB39JZAMX338KCHPGQ3U1P.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "_Builtin_stdint"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/usr\/lib\/clang\/21\/include\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_tgmath-DXW4QTPP0WPB9J2LTE3KADFGM.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "_Builtin_tgmath"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/usr\/include\/DarwinFoundation1.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/_DarwinFoundation1-21L6XCJ2UTWMRYS8CIHDQ3FGB.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "_DarwinFoundation1"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/usr\/include\/DarwinFoundation2.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/_DarwinFoundation2-9KMT3VSP85SMJMXF73Y2TDIRO.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "_DarwinFoundation2"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/usr\/include\/DarwinFoundation3.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/_DarwinFoundation3-94L9T2V1HVSEI364TKVKCUZPH.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "_DarwinFoundation3"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/usr\/lib\/swift\/shims\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/_SwiftConcurrencyShims-BOPS920ZE4JRYKMNUHU84X9QV.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "_SwiftConcurrencyShims"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/usr\/include\/launch.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/launch-7R8MN8I2STB639AGI347IK984.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "launch"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/usr\/include\/libDER\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/libDER-70O95044KPGQEC8B0TAVANOZK.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "libDER"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/usr\/include\/libkern.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/libkern-5SO7QR93DMD8N5H4DMQWQP4MN.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "libkern"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/usr\/include\/os.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/os-B3G4P8DHUWKM6A3X2X127Z8YN.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "os"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/usr\/include\/os.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/os_object-AZFKV5CN3SBMAK484WA69MG49.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "os_object"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/usr\/include\/os.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/os_workgroup-DNMBP53X7R47O1ZVU1REAVPA1.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "os_workgroup"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/usr\/lib\/clang\/21\/include\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/ptrauth-4TDHEZCIZISSCXAQPX0R2RSQO.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "ptrauth"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/usr\/lib\/clang\/21\/include\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/ptrcheck-34416MLMQI3VAFWDJCQ2SR5A3.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "ptrcheck"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/usr\/include\/simd\/module.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/simd-T8XN2TTQ89NTTOC8N3MIDK6D.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "simd"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/usr\/include\/c_standard_library.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/string_h-DHECPFQ7TNS4XCA6OC0ZIKFJ7.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "string_h"
+  },
+  {
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.0.sdk\/usr\/include\/DarwinFoundation2.modulemap",
+    "clangModulePath" : "\/Users\/dannyphang\/Documents\/GitHub\/vocal-remover-angular\/SonixMac\/.build\/out\/SDKExplicitPrecompiledModules\/sys_types-CNNPPR276WR1DDQI1II4LUCC2.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "sys_types"
+  }
+]

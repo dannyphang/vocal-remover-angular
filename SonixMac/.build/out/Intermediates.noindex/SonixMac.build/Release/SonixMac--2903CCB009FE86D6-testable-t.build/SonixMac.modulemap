@@ -1,0 +1,4 @@
+module SonixMac {
+header "SonixMac-Swift.h"
+export *
+}
