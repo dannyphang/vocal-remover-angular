@@ -1,6 +1,0 @@
-Target dependency graph (3 targets)
-Target 'AllExcludingTests' in project 'Aggregate'
-➜ Explicit dependency on target 'SonixMac-product' in project 'SonixMac'
-➜ Explicit dependency on target 'SonixMac' in project 'SonixMac'
-Target 'SonixMac' in project 'SonixMac' (no dependencies)
-Target 'SonixMac-product' in project 'SonixMac' (no dependencies)
